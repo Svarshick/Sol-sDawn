@@ -79,7 +79,7 @@ internal static class LevelRunner
         while (true)
         {
             CombatSystem.Resolve();
-            CameraController.Update(_camera.GetActiveInstance(), G.Player is { IsDestroyed: false } player ? player : null, DeltaTime);
+            CameraController.Update(_camera.GetActiveInstance(), G.Player is { IsDestroyed: false } player ? player : null);
             await NextFrame();
         }
     }

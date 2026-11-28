@@ -32,6 +32,8 @@ internal class CameraAxisModelAttribute : ModelAttribute
 public record CameraSpecs
 {
     [Inspect(0.01f, 0.1f, 2f)] public float Zoom = 1f;
+    [Inspect(1f, 0f, 100f)] public int IdleCatchupX = 5;
+    [Inspect(1f, 0f, 100f)] public int IdleCatchupY = 5;
 
     [CameraAxisCategory]
     public CategorySlot<CameraAxis> X = new();
@@ -40,64 +42,27 @@ public record CameraSpecs
     public CategorySlot<CameraAxis> Y = new();
 }
 
-public abstract class CameraAxis : IConstrainedModel
+public abstract class CameraAxis
 {
-    [Inspect(0.5f, 0f, 50f)] public float Trigger = 15f;
-    [Inspect(0.5f, 0f, 50f)] public float Distance = 5f;
-
-    internal abstract int Stages { get; }
-
-    internal abstract (float Target, IMovementModel Envelope) Stage(int stage, int side, float distance);
-
-    void IConstrainedModel.Constrain(string? editedField)
-    {
-        if (Trigger >= Distance)
-            return;
-
-        if (editedField == nameof(Trigger))
-            Distance = Trigger;
-        else
-            Trigger = Distance;
-    }
+    [Inspect(1f, 0f, 50f)] public int Margin = 15;
+    [Inspect(1f, 0f, 100f)] public int Catchup = 10;
 }
 
 [CameraAxisModel]
 [Default]
-internal class Follow : CameraAxis
-{
-    [EnvelopeCategory]
-    public CategorySlot<IMovementModel> Movement = new();
-
-    internal override int Stages => 1;
-
-    internal override (float Target, IMovementModel Envelope) Stage(int stage, int side, float distance) =>
-        (-side * distance, Movement.GetActiveInstance());
-}
+internal class Follow : CameraAxis;
 
 [CameraAxisModel]
 internal class Forward : CameraAxis
 {
-    [EnvelopeCategory]
-    public CategorySlot<IMovementModel> Reach = new();
-
-    [EnvelopeCategory]
-    public CategorySlot<IMovementModel> Lead = new();
-
-    internal override int Stages => 2;
-
-    internal override (float Target, IMovementModel Envelope) Stage(int stage, int side, float distance) =>
-        stage == 0 ? (0f, Reach.GetActiveInstance()) : (side * distance, Lead.GetActiveInstance());
+    [Inspect(1f, 0f, 50f)] public int Lead = 20;
 }
 
 internal struct CameraAxisState
 {
-    public bool Tracking;
-    public int Side;
-    public int Stage;
-    public bool Carry;
-    public int? Direction;
-    public float Velocity;
-    public MovementMemory Memory;
+    public bool Active;
+    public int Heading;
+    public int Still;
 }
 
 internal static class CameraController
@@ -107,7 +72,7 @@ internal static class CameraController
     private static CameraAxisState _x;
     private static CameraAxisState _y;
 
-    public static void Update(CameraSpecs specs, Player? player, float dt)
+    public static void Update(CameraSpecs specs, Player? player)
     {
         Camera.Zoom = specs.Zoom;
         if (player is null)
@@ -129,72 +94,37 @@ internal static class CameraController
         var c = Camera.Position;
         var extent = Camera.WorldSize;
         Camera.Position = new Vector2(
-            Step(specs.X.GetActiveInstance(), ref _x, c.X, p.X, p.X - _previous.X, extent.X, dt),
-            Step(specs.Y.GetActiveInstance(), ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y, dt));
+            Step(specs.X.GetActiveInstance(), specs.IdleCatchupX, ref _x, c.X, p.X, p.X - _previous.X, extent.X),
+            Step(specs.Y.GetActiveInstance(), specs.IdleCatchupY, ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y));
         _previous = p;
     }
 
-    public static float Step(CameraAxis model, ref CameraAxisState s, float c, float p, float dp, float extent, float dt)
+    public static float Step(CameraAxis model, int idleCatchup, ref CameraAxisState s, float c, float p, float dp, float extent)
     {
-        var tr = model.Trigger / 100f * extent;
-        var fd = model.Distance / 100f * extent;
-        var motion = Math.Sign(dp);
-
-        if (s.Tracking && motion != s.Side)
-            s.Carry = false;
-        if (s.Carry)
-            c += dp;
-
-        var outward = Math.Sign(p - c);
-        if (Math.Abs(p - c) >= tr && outward != 0 && motion == outward && !(s.Tracking && s.Carry && s.Side == outward))
+        if (dp != 0f)
         {
-            s.Tracking = true;
-            s.Side = outward;
-            s.Stage = 0;
-            s.Carry = true;
-            s.Direction = null;
+            s.Heading = Math.Sign(dp);
+            s.Still = 0;
+        }
+        else if (s.Still < 2)
+        {
+            s.Still++;
         }
 
-        if (!s.Tracking)
-            return c;
-
-        if (s.Stage < model.Stages)
+        var outside = Math.Abs(p - c) > model.Margin / 100f * extent;
+        var target = p;
+        if (model is Forward forward)
         {
-            var (target, envelope) = model.Stage(s.Stage, s.Side, fd);
-            var o = c - p;
-            var d = s.Direction ??= Math.Sign(target - o);
-            if (d == 0 || Math.Sign(target - o) != d)
-            {
-                Reach(model, ref s);
-            }
-            else
-            {
-                s.Velocity = envelope.Calculate(s.Velocity, d, dt, ref s.Memory);
-                var next = o + s.Velocity * dt;
-                if (Math.Sign(target - next) != d)
-                {
-                    next = target;
-                    Reach(model, ref s);
-                }
-
-                c = p + next;
-            }
+            s.Active = s.Still < 2 && (s.Active || outside);
+            if (s.Active)
+                target += s.Heading * forward.Lead / 100f * extent;
+        }
+        else
+        {
+            s.Active = outside;
         }
 
-        if (s.Stage >= model.Stages && !s.Carry)
-            s = default;
-
-        return c;
-    }
-
-    private static void Reach(CameraAxis model, ref CameraAxisState s)
-    {
-        s.Stage++;
-        s.Direction = null;
-        if (s.Stage < model.Stages)
-            return;
-
-        s.Velocity = 0f;
-        s.Memory = default;
+        var catchup = s.Active ? model.Catchup : idleCatchup;
+        return c + catchup / 100f * (target - c);
     }
 }
