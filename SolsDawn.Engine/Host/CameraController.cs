@@ -171,7 +171,7 @@ internal static class CameraController
         return c + catchup / 100f * (target - c);
     }
 
-    private static bool Inside(FocusPoint f, Vector2 p)
+    public static bool Inside(FocusPoint f, Vector2 p)
     {
         var dx = (p.X - f.Position.X) / f.RadiusX;
         var dy = (p.Y - f.Position.Y) / f.RadiusY;

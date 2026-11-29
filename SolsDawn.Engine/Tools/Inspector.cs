@@ -120,6 +120,8 @@ internal static class AutoInspector
         return changed;
     }
 
+    public static bool DrawFields(object target, ModelEdit edit) => DrawFields(target, edit, ImGui.GetID("##Fields"), []);
+
     private static bool TryGetFocusedSlot(SlotFocus focus, out ICategorySlot slot)
     {
         slot = null!;

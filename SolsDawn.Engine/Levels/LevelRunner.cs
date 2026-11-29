@@ -20,6 +20,7 @@ internal static class LevelRunner
 
     public static IReadOnlyList<LevelInfo> Levels { get; private set; } = [];
     public static string? CurrentName { get; private set; }
+    public static CategorySlot<CameraSpecs> Camera => _camera;
 
     public static async Job Run(JobMethod start, CategorySlot<CameraSpecs> camera)
     {
@@ -80,6 +81,7 @@ internal static class LevelRunner
         {
             CombatSystem.Resolve();
             CameraController.Update(_camera.GetActiveInstance(), G.Player is { IsDestroyed: false } player ? player : null);
+            WorldEditor.Update();
             await NextFrame();
         }
     }

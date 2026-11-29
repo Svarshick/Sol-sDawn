@@ -31,7 +31,7 @@ Requirements are `CFG-nn`.
 - **CFG-03** Models nest: a slot's model may have slots of its own.
 - **CFG-04** A container holds constants, slots and other containers. It has no GUID, is saved inside the model that owns it, and cannot be searched for or referenced on its own.
 - **CFG-05** A container may hold runtime state. Runtime state is not saved.
-- **CFG-07** A data field of a model or a container holds only constants and containers, possibly in lists, and never a slot. It is saved and copied by value with its model, like a constant (CFG-60, CFG-68). The inspector does not show it, so only tools edit it. An edit by a tool is an edit of the model: it follows CFG-23 when the model is a default, and it is an unsaved change (CFG-95).
+- **CFG-07** A data field of a model or a container holds only constants and containers, possibly in lists, and never a slot. It is saved and copied by value with its model, like a constant (CFG-60, CFG-68). The inspector does not show it, so only tools edit it. An edit by a tool is an edit of the model: it follows CFG-23 when the model is a default, and it is an unsaved change (CFG-95). A tool may edit the fields of an element of such a list with the inspector's field widgets, through the same slot path.
 - **CFG-06** A slot is never empty. A new slot references the default model of the type chosen by CFG-25.
 
 ## Categories

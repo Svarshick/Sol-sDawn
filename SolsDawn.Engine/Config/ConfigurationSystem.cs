@@ -456,6 +456,7 @@ internal sealed class ModelEdit
     private readonly ModelEdit? _parent;
     private readonly FieldInfo? _field;
     private readonly bool _isSlot;
+    private int _index = -1;
 
     private ModelEdit(ModelEntry? entry, ModelEdit? parent, FieldInfo? field, bool isSlot)
     {
@@ -471,6 +472,8 @@ internal sealed class ModelEdit
 
     public ModelEdit Container(FieldInfo field) => new(null, this, field, false);
 
+    public ModelEdit Element(int index) => new(null, this, null, false) { _index = index };
+
     public (object Target, ModelEntry Entry) Current() => Walk(materialize: false);
 
     public (object Target, ModelEntry Entry) Writable() => Walk(materialize: true);
@@ -484,7 +487,18 @@ internal sealed class ModelEdit
             return true;
         }
 
-        if (!_parent.TryCurrent(out var owner) || !_field!.DeclaringType!.IsInstanceOfType(owner))
+        if (!_parent.TryCurrent(out var owner))
+            return false;
+
+        if (_field == null)
+        {
+            if (owner is not System.Collections.IList list || _index >= list.Count || list[_index] is not { } element)
+                return false;
+            target = element;
+            return true;
+        }
+
+        if (!_field.DeclaringType!.IsInstanceOfType(owner))
             return false;
 
         var value = _field.GetValue(owner);
@@ -535,7 +549,10 @@ internal sealed class ModelEdit
             return (_entry!.Instance!, _entry);
 
         var (owner, ownerEntry) = _parent.Walk(materialize);
-        var value = _field!.GetValue(owner)!;
+        if (_field == null)
+            return (((System.Collections.IList)owner)[_index]!, ownerEntry);
+
+        var value = _field.GetValue(owner)!;
         if (!_isSlot)
             return (value, ownerEntry);
 

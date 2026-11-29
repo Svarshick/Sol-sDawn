@@ -121,6 +121,20 @@ public sealed class ConfigurationSystemTests : IDisposable
     }
 
     [Fact]
+    public void WED24_EditingPointFieldThroughElementCopiesDefaultSet()
+    {
+        var camera = Create<CameraSpecs>("Cam");
+        var set = ModelEdit.ForModel(camera).Container(Field<CameraSpecs>("Focus")).Slot(Field<CameraFocus>("Set"));
+        set.Edit<FocusPointSet>(s => s.Points.Add(new FocusPoint()));
+        Library.Save();
+
+        set.Container(Field<FocusPointSet>("Points")).Element(0).SetField(Field<FocusPoint>("Priority"), 7);
+
+        Assert.True(Library.HasUnsavedChanges);
+        Assert.Equal(7, Library.GetModel<CameraSpecs>(camera.Guid)!.Focus.Set.GetActiveInstance().Points.Single().Priority);
+    }
+
+    [Fact]
     public void CFG06_NewSlotReferencesCategoryDefaultWithoutFiles()
     {
         var hero = new Hero();
