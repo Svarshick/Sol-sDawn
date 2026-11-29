@@ -24,10 +24,10 @@ Requirements are `CAM-nn`.
 
 ## Models
 
-- **CAM-01** `CameraSpecs` is a model type with the `Camera` category. It has `Zoom`, from 0.1 to 2, the integers `IdleCatchupX` and `IdleCatchupY`, from 0 to 100, and two slots of category `Camera axis`: `X` and `Y`.
+- **CAM-01** `CameraSpecs` is a model type with the `Camera` category. It has `Zoom`, from 0.1 to 2, and the containers `Idle`, `Active` and `Focus`. `Idle` has the integers `XCatchup` and `YCatchup`, from 0 to 100. `Active` has two slots of category `Camera axis`: `X` and `Y`.
 - **CAM-02** `Follow` and `Forward` are the camera axis model types. `Follow` is `[Default]`. Both have the integers `Margin`, from 0 to 50, and `Catchup`, from 0 to 100. `Forward` also has the integer `Lead`, from 0 to 50.
-- **CAM-03** `CameraSpecs` also has the integer `FocusCatchup`, from 0 to 100, and a slot `Focus` of category `Focus points`. `FocusPointSet` is the only model type of that category.
-- **CAM-04** `FocusPointSet` has a container `Template` of type `FocusPointTemplate`, and a data field `Points` (CFG-07), a list of `FocusPoint`. `FocusPointTemplate` has `RadiusX` and `RadiusY`, from 0.1 to 100, the integer `Priority`, from 0 to 100, and `Enabled`. `FocusPoint` is a `FocusPointTemplate` with a `Position`.
+- **CAM-03** `Focus` has the integers `XCatchup` and `YCatchup`, from 0 to 100, a container `Template` of type `FocusPointTemplate`, and a slot `Set` of category `Focus points`. `FocusPointSet` is the only model type of that category.
+- **CAM-04** `FocusPointSet` has a data field `Points` (CFG-07), a list of `FocusPoint`. `FocusPointTemplate` has `RadiusX` and `RadiusY`, from 0.1 to 100, the integer `Priority`, from 0 to 100, and `Enabled`. `FocusPoint` is a `FocusPointTemplate` with a `Position`.
 - **CAM-05** Camera models hold only configuration. The state of each axis is kept by the camera, is never saved and is reset by CAM-11.
 - **CAM-06** The camera reads `CameraSpecs` and the axis slots' active models on every update, so an edit or a swap takes effect at once (CFG-67).
 
@@ -42,7 +42,7 @@ Requirements are `CAM-nn`.
 
   | Mode | Target | Catch-up |
   |---|---|---|
-  | Idle | `p` | `IdleCatchupX` or `IdleCatchupY` of `CameraSpecs` |
+  | Idle | `p` | `Idle.XCatchup` or `Idle.YCatchup` of `CameraSpecs` |
   | `Follow` active | `p` | `Catchup` |
   | `Forward` active | `p + h · l` | `Catchup` |
 
@@ -52,8 +52,8 @@ Requirements are `CAM-nn`.
 
 ## Focus
 
-- **CAM-30** Focus is a third mode beside idle and active, and it moves both axes together. Each update, after both axes have stepped by CAM-20, the camera looks for the enabled points of the active `FocusPointSet` that the player is inside. If there are none, the axis steps stand.
-- **CAM-31** Otherwise the camera focuses on the point with the highest `Priority`. A tie goes to the nearest `Position` to `p`, then to the earlier point in `Points`. With `t = (p + f) / 2`, it replaces the axis steps with one catch-up step in 2D: `c = (100 − k) / 100 · c + k / 100 · t`, where `k` is `FocusCatchup` and `c` is the position before the axis steps.
+- **CAM-30** Focus is a third mode beside idle and active, and it moves both axes together. Each update, after both axes have stepped by CAM-20, the camera looks for the enabled points of the active `FocusPointSet` of `Focus.Set` that the player is inside. If there are none, the axis steps stand.
+- **CAM-31** Otherwise the camera focuses on the point with the highest `Priority`. A tie goes to the nearest `Position` to `p`, then to the earlier point in `Points`. With `t = (p + f) / 2`, it replaces the axis steps with one catch-up step on each axis: `c = (100 − k) / 100 · c + k / 100 · t`, where `k` is `Focus.XCatchup` or `Focus.YCatchup` and `c` is the position before the axis steps.
 - **CAM-32** The axes keep counting heading and still frames and keep deciding their mode during focus, so when focus ends they continue from that state. Focus keeps no state of its own.
 
 ## Verification

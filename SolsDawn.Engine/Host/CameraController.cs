@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using static SolsDawn.Engine.GameplayAPI;
 
@@ -28,18 +29,69 @@ internal class CameraAxisModelAttribute : ModelAttribute
     public override string GetTagsDescription() => "Camera axis";
 }
 
+internal class FocusPointsCategoryAttribute : CategoryAttribute
+{
+    public override string GetTagsDescription() => "Focus points";
+}
+
+internal class FocusPointsModelAttribute : ModelAttribute
+{
+    public override bool Satisfies(CategoryAttribute slot) => slot is FocusPointsCategoryAttribute;
+
+    public override string GetTagsDescription() => "Focus points";
+}
+
 [CameraModel]
 public record CameraSpecs
 {
     [Inspect(0.01f, 0.1f, 2f)] public float Zoom = 1f;
-    [Inspect(1f, 0f, 100f)] public int IdleCatchupX = 5;
-    [Inspect(1f, 0f, 100f)] public int IdleCatchupY = 5;
+    [Inspect] public CameraIdle Idle = new();
+    [Inspect] public CameraActive Active = new();
+    [Inspect] public CameraFocus Focus = new();
+}
 
+public class CameraIdle
+{
+    [Inspect(1f, 0f, 100f)] public int XCatchup = 5;
+    [Inspect(1f, 0f, 100f)] public int YCatchup = 5;
+}
+
+public class CameraActive
+{
     [CameraAxisCategory]
     public CategorySlot<CameraAxis> X = new();
 
     [CameraAxisCategory]
     public CategorySlot<CameraAxis> Y = new();
+}
+
+public class CameraFocus
+{
+    [Inspect(1f, 0f, 100f)] public int XCatchup = 5;
+    [Inspect(1f, 0f, 100f)] public int YCatchup = 5;
+    [Inspect] public FocusPointTemplate Template = new();
+
+    [FocusPointsCategory]
+    public CategorySlot<FocusPointSet> Set = new();
+}
+
+[FocusPointsModel]
+public class FocusPointSet
+{
+    public List<FocusPoint> Points = [];
+}
+
+public class FocusPointTemplate
+{
+    [Inspect(0.1f, 0.1f, 100f)] public float RadiusX = 5f;
+    [Inspect(0.1f, 0.1f, 100f)] public float RadiusY = 5f;
+    [Inspect(1f, 0f, 100f)] public int Priority;
+    [Inspect] public bool Enabled = true;
+}
+
+public class FocusPoint : FocusPointTemplate
+{
+    [Inspect] public Vector2 Position;
 }
 
 public abstract class CameraAxis
@@ -93,10 +145,37 @@ internal static class CameraController
 
         var c = Camera.Position;
         var extent = Camera.WorldSize;
-        Camera.Position = new Vector2(
-            Step(specs.X.GetActiveInstance(), specs.IdleCatchupX, ref _x, c.X, p.X, p.X - _previous.X, extent.X),
-            Step(specs.Y.GetActiveInstance(), specs.IdleCatchupY, ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y));
+        var axes = new Vector2(
+            Step(specs.Active.X.GetActiveInstance(), specs.Idle.XCatchup, ref _x, c.X, p.X, p.X - _previous.X, extent.X),
+            Step(specs.Active.Y.GetActiveInstance(), specs.Idle.YCatchup, ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y));
+        var focus = specs.Focus;
+        Camera.Position = Focus(focus.Set.GetActiveInstance(), new Vector2(focus.XCatchup, focus.YCatchup), c, axes, p);
         _previous = p;
+    }
+
+    public static Vector2 Focus(FocusPointSet set, Vector2 catchup, Vector2 c, Vector2 axes, Vector2 p)
+    {
+        FocusPoint? best = null;
+        foreach (var f in set.Points)
+        {
+            if (!f.Enabled || !Inside(f, p))
+                continue;
+            if (best is null || f.Priority > best.Priority ||
+                f.Priority == best.Priority && Vector2.DistanceSquared(f.Position, p) < Vector2.DistanceSquared(best.Position, p))
+                best = f;
+        }
+
+        if (best is null)
+            return axes;
+        var target = (p + best.Position) / 2f;
+        return c + catchup / 100f * (target - c);
+    }
+
+    private static bool Inside(FocusPoint f, Vector2 p)
+    {
+        var dx = (p.X - f.Position.X) / f.RadiusX;
+        var dy = (p.Y - f.Position.Y) / f.RadiusY;
+        return dx * dx + dy * dy <= 1f;
     }
 
     public static float Step(CameraAxis model, int idleCatchup, ref CameraAxisState s, float c, float p, float dp, float extent)

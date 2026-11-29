@@ -12,7 +12,7 @@ Requirements are `WED-nn`.
 |---|---|
 | Debug UI | The ImGui tools drawn by `DebugWindow`. |
 | Editor click | A mouse button press while Ctrl is held and the debug UI is shown. |
-| Active set | The active `FocusPointSet` of `CameraSpecs.Focus`, reached through the camera slot that `RunLevels` was given (CAM-10). |
+| Active set | The active `FocusPointSet` of `CameraSpecs.Focus.Set`, reached through the camera slot that `RunLevels` was given (CAM-10). |
 | Pick | The point an editor click is on: among the points of the active set that the cursor is inside (as defined for the player in CAM), enabled or not, the one with the nearest `Position`. |
 | Selection | The one selected point of the active set, or none. It is runtime state and is never saved. |
 

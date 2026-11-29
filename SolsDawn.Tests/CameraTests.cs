@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Xunit;
 
 namespace SolsDawn.Tests;
@@ -76,5 +77,53 @@ public sealed class CameraTests
 
         Step(forward, ref state, 0f, ref p, 0f);
         Assert.False(state.Active);
+    }
+
+    private static readonly Vector2 Before = new(0f, 0f);
+    private static readonly Vector2 Axes = new(7f, 7f);
+
+    private static FocusPoint Point(float x, float y, int priority = 0, bool enabled = true) =>
+        new() { Position = new Vector2(x, y), RadiusX = 10f, RadiusY = 5f, Priority = priority, Enabled = enabled };
+
+    private static Vector2 Focus(Vector2 p, params FocusPoint[] points) => Focus(new Vector2(50f), p, points);
+
+    private static Vector2 Focus(Vector2 catchup, Vector2 p, params FocusPoint[] points) =>
+        CameraController.Focus(new FocusPointSet { Points = [..points] }, catchup, Before, Axes, p);
+
+    [Fact]
+    public void CAM30_AxisStepsStandOutsideEveryEnabledPoint()
+    {
+        var p = new Vector2(20f, 0f);
+        Assert.Equal(Axes, Focus(p));
+        Assert.Equal(Axes, Focus(p, Point(0f, 0f), Point(20f, 6f), Point(20f, 0f, enabled: false)));
+    }
+
+    [Fact]
+    public void CAM30_InsideUsesTheEllipse()
+    {
+        Assert.NotEqual(Axes, Focus(new Vector2(10f, 0f), Point(0f, 0f)));
+        Assert.NotEqual(Axes, Focus(new Vector2(0f, 5f), Point(0f, 0f)));
+        Assert.Equal(Axes, Focus(new Vector2(8f, 4f), Point(0f, 0f)));
+    }
+
+    [Fact]
+    public void CAM31_StepsFromBeforeTheAxesToHalfwayBetweenPlayerAndPoint()
+    {
+        Assert.Equal(new Vector2(3f, 0.5f), Focus(new Vector2(50f, 25f), new Vector2(4f, 0f), Point(8f, 4f)));
+    }
+
+    [Fact]
+    public void CAM31_HighestPriorityWins()
+    {
+        var p = new Vector2(0f, 0f);
+        Assert.Equal(new Vector2(2f, 0f), Focus(p, Point(1f, 0f), Point(8f, 0f, priority: 1)));
+    }
+
+    [Fact]
+    public void CAM31_TieGoesToNearestThenEarlier()
+    {
+        var p = new Vector2(0f, 0f);
+        Assert.Equal(new Vector2(0.5f, 0f), Focus(p, Point(8f, 0f), Point(2f, 0f)));
+        Assert.Equal(new Vector2(-1f, 0f), Focus(p, Point(-4f, 0f), Point(4f, 0f)));
     }
 }
