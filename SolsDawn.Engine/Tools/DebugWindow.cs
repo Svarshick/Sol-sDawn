@@ -30,8 +30,6 @@ internal static class DebugWindow
         ImGui.Checkbox("Library Browser", ref _showLibraryBrowser);
         ImGui.SameLine();
         ImGui.Checkbox("Speed Graph", ref _showSpeedGraph);
-        ImGui.SameLine();
-        ImGui.Checkbox("Focus Points", ref WorldEditor.Open);
         ImGui.Separator();
 
         AutoInspector.Draw(Library.GetModelEntry(Library.RootGuid)!);

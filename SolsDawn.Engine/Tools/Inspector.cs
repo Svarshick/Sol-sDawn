@@ -39,6 +39,12 @@ public class StepAttribute(float speed) : Attribute
     public float Speed { get; } = speed;
 }
 
+[AttributeUsage(AttributeTargets.Field)]
+internal class InspectAfterAttribute(Type tool, string method) : Attribute
+{
+    public MethodInfo Method { get; } = tool.GetMethod(method, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!;
+}
+
 internal static class AutoInspector
 {
     private class FieldMeta
@@ -52,6 +58,7 @@ internal static class AutoInspector
         public string Label { get; set; } = string.Empty;
         public bool IsCategorySlot { get; set; }
         public bool IsReadOnly { get; set; }
+        public MethodInfo? After { get; set; }
     }
 
     private sealed record CachedSearchState(
@@ -122,6 +129,17 @@ internal static class AutoInspector
 
     public static bool DrawFields(object target, ModelEdit edit) => DrawFields(target, edit, ImGui.GetID("##Fields"), []);
 
+    public static bool DrawContainer(string label, object target, ModelEdit edit) =>
+        DrawContainer(label, label, target, edit, ImGui.GetID("##Fields"), []);
+
+    public static void DrawLabel(string label, string text)
+    {
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextUnformatted(label);
+        ImGui.SameLine(ValueColumn());
+        ImGui.TextDisabled(text);
+    }
+
     private static bool TryGetFocusedSlot(SlotFocus focus, out ICategorySlot slot)
     {
         slot = null!;
@@ -181,43 +199,44 @@ internal static class AutoInspector
                 if (field.GetValue(target) is ICategorySlot slot &&
                     DrawCategorySlot(slot, label, edit, field, focusKey, [..path, new PathStep(field.Name, label)], focused: false))
                     anyChanged = true;
-                continue;
             }
-
-            if (IsRegularFieldType(field.FieldType))
+            else if (IsRegularFieldType(field.FieldType))
             {
                 if (DrawRegularField(target, meta, edit))
                     anyChanged = true;
-                continue;
             }
-
-            if (field.FieldType.IsClass && field.FieldType != typeof(string))
+            else if (field.FieldType.IsClass && field.FieldType != typeof(string) && field.GetValue(target) is { } nestedObj)
             {
-                var nestedObj = field.GetValue(target);
-                if (nestedObj != null)
-                {
-                    ImGui.PushID(field.Name);
-                    uint foldId = ImGui.GetID("##container");
-                    bool isExpanded = !_slotExpanded.TryGetValue(foldId, out bool stored) || stored;
-                    if (DrawFoldRow(label, true, isExpanded))
-                        _slotExpanded[foldId] = isExpanded = !isExpanded;
-
-                    var guideTop = GuideTop();
-
-                    if (isExpanded)
-                    {
-                        ImGui.Indent(Gutter);
-                        if (DrawFields(nestedObj, edit.Container(field), focusKey, [..path, new PathStep(field.Name, label)]))
-                            anyChanged = true;
-                        ImGui.Unindent(Gutter);
-                        DrawGuide(guideTop);
-                    }
-                    ImGui.PopID();
-                }
+                if (DrawContainer(field.Name, label, nestedObj, edit.Container(field), focusKey, [..path, new PathStep(field.Name, label)]))
+                    anyChanged = true;
             }
+
+            meta.After?.Invoke(null, [target]);
         }
 
         return anyChanged;
+    }
+
+    private static bool DrawContainer(string id, string label, object target, ModelEdit edit, uint focusKey, PathStep[] path)
+    {
+        bool changed = false;
+        ImGui.PushID(id);
+        uint foldId = ImGui.GetID("##container");
+        bool isExpanded = !_slotExpanded.TryGetValue(foldId, out bool stored) || stored;
+        if (DrawFoldRow(label, true, isExpanded))
+            _slotExpanded[foldId] = isExpanded = !isExpanded;
+
+        var guideTop = GuideTop();
+
+        if (isExpanded)
+        {
+            ImGui.Indent(Gutter);
+            changed = DrawFields(target, edit, focusKey, path);
+            ImGui.Unindent(Gutter);
+            DrawGuide(guideTop);
+        }
+        ImGui.PopID();
+        return changed;
     }
 
     private static bool IsRegularFieldType(Type t)
@@ -375,7 +394,8 @@ internal static class AutoInspector
                 Speed = speed,
                 Label = label,
                 IsCategorySlot = isSlot,
-                IsReadOnly = field.IsInitOnly
+                IsReadOnly = field.IsInitOnly,
+                After = field.GetCustomAttribute<InspectAfterAttribute>()?.Method
             });
         }
 

@@ -135,6 +135,7 @@ Requirements are `CFG-nn`.
 - **CFG-78** Colors describe what the click will do, not whether the model is an orphan, so they change while Shift is held.
 - **CFG-79** The far right of each non-default row has a red X that deletes the model.
 - **CFG-80** Palette (not final): minimalist, calm colors. Base is blue-gray, deletion is burgundy or muted red, copy is muted green.
+- **CFG-88** A tool may add rows after a field of a model or container type with `InspectAfter`. The inspector draws them right after that field, wherever the type is inspected. They are not configuration and are not saved.
 - **CFG-81** The Library Browser is a debug tool. It is closed by default and opened manually.
 - **CFG-82** Double-clicking the left zone of a slot that folds focuses it: the inspector then shows only that slot's row, unfolded, with its fields below. Other slots, including the root's other slots, are hidden. Double-clicking a slot inside the focused one focuses that slot instead.
 - **CFG-83** The focused row's left zone shows the path of slot and container names from the inspected model, joined by `/`. A path of more than three names keeps the first and the last two, with `...` between them, e.g. `Player/.../Movement/Attack`. Hovering it shows the full path.

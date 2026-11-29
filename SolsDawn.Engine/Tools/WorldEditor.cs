@@ -20,8 +20,6 @@ internal static class WorldEditor
     private static readonly FieldInfo SetField = typeof(CameraFocus).GetField(nameof(CameraFocus.Set))!;
     private static readonly FieldInfo PointsField = typeof(FocusPointSet).GetField(nameof(FocusPointSet.Points))!;
 
-    public static bool Open;
-
     private static FocusPointSet? _set;
     private static int _selected = -1;
     private static bool _dragging;
@@ -29,7 +27,7 @@ internal static class WorldEditor
     public static void Update()
     {
         var set = Set();
-        if (!Open || !Editable())
+        if (!Editable())
             return;
 
         var click = GameplayAPI.Input.EditorClick;
@@ -49,30 +47,19 @@ internal static class WorldEditor
 
     public static void Draw()
     {
-        if (!Open)
-            return;
-
         var set = Set();
         for (int i = 0; i < set.Points.Count; i++)
         {
             var point = set.Points[i];
             DrawEllipse(point, i == _selected ? SelectedColor : point.Enabled ? PointColor : DisabledColor);
         }
-
-        ImGui.SetNextWindowSize(new System.Numerics.Vector2(360, 220), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("World Editor", ref Open))
-        {
-            if (!Editable())
-                ImGui.TextUnformatted("Focus point set is missing");
-            else
-                DrawEditor();
-        }
-
-        ImGui.End();
     }
 
-    private static void DrawEditor()
+    internal static void DrawPlace(CameraFocus focus)
     {
+        if (!IsActive(focus))
+            return;
+
         ImGui.Button("Place point");
         if (ImGui.BeginDragDropSource())
         {
@@ -87,19 +74,21 @@ internal static class WorldEditor
             if (!ImGui.IsWindowHovered(ImGuiHoveredFlags.AnyWindow))
                 Place();
         }
-
-        ImGui.Separator();
-        if (_selected < 0 || SetEdit() is not { } edit)
-        {
-            ImGui.TextUnformatted("No point selected");
-            return;
-        }
-
-        ImGui.PushID(_selected);
-        if (AutoInspector.DrawFields(_set!.Points[_selected], edit.Container(PointsField).Element(_selected)))
-            _set = Current();
-        ImGui.PopID();
     }
+
+    internal static void DrawCurrent(CameraFocus focus)
+    {
+        if (!IsActive(focus))
+            return;
+
+        if (_selected < 0 || SetEdit() is not { } edit)
+            AutoInspector.DrawLabel("Current", "No point selected");
+        else if (AutoInspector.DrawContainer("Current", _set!.Points[_selected], edit.Container(PointsField).Element(_selected)))
+            _set = Current();
+    }
+
+    private static bool IsActive(CameraFocus focus) =>
+        Editable() && ReferenceEquals(focus, LevelRunner.Camera.GetActiveInstance().Focus);
 
     private static void Place()
     {

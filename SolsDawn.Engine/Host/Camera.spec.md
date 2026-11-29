@@ -26,7 +26,7 @@ Requirements are `CAM-nn`.
 
 - **CAM-01** `CameraSpecs` is a model type with the `Camera` category. It has `Zoom`, from 0.1 to 2, and the containers `Idle`, `Active` and `Focus`. `Idle` has the integers `XCatchup` and `YCatchup`, from 0 to 100. `Active` has two slots of category `Camera axis`: `X` and `Y`.
 - **CAM-02** `Follow` and `Forward` are the camera axis model types. `Follow` is `[Default]`. Both have the integers `Margin`, from 0 to 50, and `Catchup`, from 0 to 100. `Forward` also has the integer `Lead`, from 0 to 50.
-- **CAM-03** `Focus` has the integers `XCatchup` and `YCatchup`, from 0 to 100, a container `Template` of type `FocusPointTemplate`, and a slot `Set` of category `Focus points`. `FocusPointSet` is the only model type of that category.
+- **CAM-03** `Focus` has the integers `XCatchup` and `YCatchup`, from 0 to 100, a slot `Set` of category `Focus points`, and a container `Template` of type `FocusPointTemplate`. `FocusPointSet` is the only model type of that category.
 - **CAM-04** `FocusPointSet` has a data field `Points` (CFG-07), a list of `FocusPoint`. `FocusPointTemplate` has `RadiusX` and `RadiusY`, from 0.1 to 100, the integer `Priority`, from 0 to 100, and `Enabled`. `FocusPoint` is a `FocusPointTemplate` with a `Position`.
 - **CAM-05** Camera models hold only configuration. The state of each axis is kept by the camera, is never saved and is reset by CAM-11.
 - **CAM-06** The camera reads `CameraSpecs` and the axis slots' active models on every update, so an edit or a swap takes effect at once (CFG-67).

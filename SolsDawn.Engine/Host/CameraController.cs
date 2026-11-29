@@ -69,10 +69,12 @@ public class CameraFocus
 {
     [Inspect(1f, 0f, 100f)] public int XCatchup = 5;
     [Inspect(1f, 0f, 100f)] public int YCatchup = 5;
-    [Inspect] public FocusPointTemplate Template = new();
 
-    [FocusPointsCategory]
+    [FocusPointsCategory, InspectAfter(typeof(WorldEditor), nameof(WorldEditor.DrawPlace))]
     public CategorySlot<FocusPointSet> Set = new();
+
+    [Inspect, InspectAfter(typeof(WorldEditor), nameof(WorldEditor.DrawCurrent))]
+    public FocusPointTemplate Template = new();
 }
 
 [FocusPointsModel]
