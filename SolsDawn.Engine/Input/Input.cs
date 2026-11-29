@@ -17,6 +17,7 @@ internal class Input : IUpdatable
     public (Vector2 ScreenPosition, double ElapsedTime, TeleportState State) Teleport { get; private set; }
     public (Vector2 ScreenPosition, bool IsPressed) Fire { get; private set; }
     public (Vector2 ScreenPosition, bool IsPressed) Blade { get; private set; }
+    public (Vector2 WorldPosition, MouseButton Pressed) EditorClick { get; private set; }
     
     public event Action<Vector2>? OnMove;
     public event Action? OnJump;
@@ -36,12 +37,21 @@ internal class Input : IUpdatable
         var keyboardState = KeyboardExtended.GetState();
         var mouseState = MouseExtended.GetState();
 
+        var editor = GameplayAPI.ImGuiDrawer is not null && keyboardState.IsControlDown();
+        var pressed = MouseButton.None;
+        if (editor && !GameplayAPI.WantCaptureMouse)
+        {
+            if (mouseState.WasButtonPressed(MouseButton.Left)) pressed |= MouseButton.Left;
+            if (mouseState.WasButtonPressed(MouseButton.Right)) pressed |= MouseButton.Right;
+        }
+        EditorClick = (GameplayAPI.Camera.ScreenToWorld(mouseState.Position.ToVector2()), pressed);
+
         if (GameplayAPI.WantCaptureKeyboard)
         {
             keyboardState.CurrentKeyboardState = default;
         }
 
-        if (GameplayAPI.WantCaptureMouse)
+        if (GameplayAPI.WantCaptureMouse || editor)
         {
             mouseState.CurrentMouseState = new MouseState(
                 mouseState.PreviousMouseState.X, 
