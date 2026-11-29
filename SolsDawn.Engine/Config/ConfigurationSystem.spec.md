@@ -14,6 +14,7 @@ Requirements are `CFG-nn`.
 | Model type | A class of configuration, e.g. `Player` with `speed` and `name`. |
 | Model | An instance of a model type, with its own GUID. |
 | Slot | A model-typed field, e.g. `Player.weapon`. |
+| Data field | A public field that has no `[Inspect]`, is not a slot and is not `[JsonIgnore]`, e.g. a list of points edited in the world (CFG-07). |
 | Container | A group of fields inside a model, with no identity of its own, e.g. `Player.gear`. |
 | Category | A constraint on which model types fit a slot, e.g. "one-handed". |
 | Candidate | A model type that fits a slot (CFG-10). |
@@ -25,11 +26,12 @@ Requirements are `CFG-nn`.
 
 ## Models
 
-- **CFG-01** The configuration consists of only models, constants and containers. Every configuration field is a constant, a slot or a container.
+- **CFG-01** The configuration consists of only models, constants, containers and data fields. Every configuration field is a constant, a slot, a container or a data field.
 - **CFG-02** Every model has its own GUID. A slot stores the GUID of the model it references.
 - **CFG-03** Models nest: a slot's model may have slots of its own.
 - **CFG-04** A container holds constants, slots and other containers. It has no GUID, is saved inside the model that owns it, and cannot be searched for or referenced on its own.
 - **CFG-05** A container may hold runtime state. Runtime state is not saved.
+- **CFG-07** A data field of a model or a container holds only constants and containers, possibly in lists, and never a slot. It is saved and copied by value with its model, like a constant (CFG-60, CFG-68). The inspector does not show it, so only tools edit it. An edit by a tool is an edit of the model: it follows CFG-23 when the model is a default, and it is an unsaved change (CFG-95).
 - **CFG-06** A slot is never empty. A new slot references the default model of the type chosen by CFG-25.
 
 ## Categories
