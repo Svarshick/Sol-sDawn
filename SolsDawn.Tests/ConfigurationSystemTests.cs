@@ -72,6 +72,55 @@ public sealed class ConfigurationSystemTests : IDisposable
     }
 
     [Fact]
+    public void CFG07_DataFieldIsSavedAndCopiedByValue()
+    {
+        var hero = Create<Hero>("H");
+        Instance<Hero>(hero).Marks.Add(new Mark { Value = 3f });
+        Library.MarkDirty(hero.Guid);
+        Library.Save();
+        Library.Initialize(_directory);
+
+        var loaded = Library.GetModelEntry(hero.Guid)!;
+        var copy = Library.CopyExistingModel(hero.Guid)!;
+        Instance<Hero>(copy).Marks[0].Value = 5f;
+
+        Assert.Equal(3f, Instance<Hero>(loaded).Marks.Single().Value);
+        Assert.Equal(5f, Instance<Hero>(copy).Marks.Single().Value);
+    }
+
+    [Fact]
+    public void CFG07_ToolEditOfDataFieldCopiesDefaultAndIsUnsaved()
+    {
+        var squad = Create<Squad>("S");
+        Library.Save();
+        var edit = ModelEdit.ForModel(squad).Slot(Field<Squad>("Leader"));
+
+        edit.Edit<Hero>(h => h.Marks.Add(new Mark { Value = 2f }));
+
+        var leader = Instance<Squad>(squad).Leader;
+        Assert.True(Library.HasUnsavedChanges);
+        Assert.False(leader.GetActiveModelEntry().IsDefault);
+        Assert.Equal(2f, leader.GetActiveInstance().Marks.Single().Value);
+        Assert.Empty(((Hero)CategoryRegistry.GetDefaultModelEntry(typeof(Hero)).Instance!).Marks);
+    }
+
+    [Fact]
+    public void WED24_AppendingPointToDefaultSetCopiesItAndSavesThePoint()
+    {
+        var camera = Create<CameraSpecs>("Cam");
+        var edit = ModelEdit.ForModel(camera).Container(Field<CameraSpecs>("Focus")).Slot(Field<CameraFocus>("Set"));
+
+        edit.Edit<FocusPointSet>(s => s.Points.Add(new FocusPoint { Priority = 4 }));
+        Library.Save();
+        Library.Initialize(_directory);
+
+        var set = Library.GetModel<CameraSpecs>(camera.Guid)!.Focus.Set;
+        Assert.Equal("Cam_Set", set.GetActiveModelName());
+        Assert.Equal(4, set.GetActiveInstance().Points.Single().Priority);
+        Assert.Empty(((FocusPointSet)CategoryRegistry.GetDefaultModelEntry(typeof(FocusPointSet)).Instance!).Points);
+    }
+
+    [Fact]
     public void CFG06_NewSlotReferencesCategoryDefaultWithoutFiles()
     {
         var hero = new Hero();

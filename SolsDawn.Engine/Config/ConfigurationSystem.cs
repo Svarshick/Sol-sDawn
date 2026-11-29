@@ -507,6 +507,13 @@ internal sealed class ModelEdit
         Library.MarkDirty(entry.Guid);
     }
 
+    public void Edit<T>(Action<T> change)
+    {
+        var (target, entry) = Writable();
+        change((T)target);
+        Library.MarkDirty(entry.Guid);
+    }
+
     public ModelEntry? ApplySearchResult(FieldInfo field, ModelSearchResult result, bool copy)
     {
         var (owner, ownerEntry) = Writable();

@@ -49,6 +49,13 @@ public class Hero
     public CategorySlot<IWeapon> Weapon = new();
 
     public Loadout Gear = new();
+
+    public List<Mark> Marks = [];
+}
+
+public class Mark
+{
+    public float Value;
 }
 
 [TagModel("squad")]
