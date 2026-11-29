@@ -27,7 +27,7 @@ Requirements are `WED-nn`.
 - **WED-10** The World Editor has no window and no toggle. It is always on while the debug UI is shown.
 - **WED-11** Where the inspector shows the active focus, it shows its rows in this order: `XCatchup`, `YCatchup`, `Set`, a `Place point` drag source, `Template`, and `Current`.
 - **WED-12** `Current` is a container row with the fields of the selection, edited with the inspector's widgets. Without a selection it is a row reading `No point selected`.
-- **WED-13** Every point of the active set is drawn in the world as its ellipse. Disabled points are drawn muted, and the selection is highlighted.
+- **WED-13** Every point of the active set is drawn in the world as a dot at its `Position`. While `Debug` of the active camera (CAM-01) is on, its ellipse is drawn too. Disabled points are drawn muted, and the selection is highlighted.
 - **WED-14** Where the inspector shows a `Focus` container that is not the active focus, it has no `Place point` and no `Current` rows.
 
 ## Editing

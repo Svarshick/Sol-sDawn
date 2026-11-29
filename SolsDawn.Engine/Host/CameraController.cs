@@ -44,6 +44,7 @@ internal class FocusPointsModelAttribute : ModelAttribute
 [CameraModel]
 public record CameraSpecs
 {
+    [Inspect] public bool Debug;
     [Inspect(0.01f, 0.1f, 2f)] public float Zoom = 1f;
     [Inspect] public CameraIdle Idle = new();
     [Inspect] public CameraActive Active = new();

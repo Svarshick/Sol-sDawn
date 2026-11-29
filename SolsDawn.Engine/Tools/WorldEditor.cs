@@ -11,6 +11,7 @@ internal static class WorldEditor
     private const int Segments = 48;
     private const float Layer = 100f;
     private const float Thickness = 0.05f;
+    private const float CenterRadius = 0.15f;
 
     private static readonly Color PointColor = Color.Gold;
     private static readonly Color DisabledColor = Color.Gray * 0.5f;
@@ -48,10 +49,14 @@ internal static class WorldEditor
     public static void Draw()
     {
         var set = Set();
+        var debug = !LevelRunner.Camera.IsMissingModel && LevelRunner.Camera.GetActiveInstance().Debug;
         for (int i = 0; i < set.Points.Count; i++)
         {
             var point = set.Points[i];
-            DrawEllipse(point, i == _selected ? SelectedColor : point.Enabled ? PointColor : DisabledColor);
+            var color = i == _selected ? SelectedColor : point.Enabled ? PointColor : DisabledColor;
+            Game.Painter.FillCircle(Layer, point.Position, CenterRadius, color);
+            if (debug)
+                DrawEllipse(point, color);
         }
     }
 
