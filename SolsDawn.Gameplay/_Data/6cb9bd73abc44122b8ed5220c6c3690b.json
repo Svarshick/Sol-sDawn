@@ -1,0 +1,12 @@
+{
+  "Guid": "6cb9bd73abc44122b8ed5220c6c3690b",
+  "Name": "GameConfig_Camera_X",
+  "ModelType": "SolsDawn.Engine.Forward",
+  "CategoryTags": "Camera axis",
+  "LastUpdatedTicks": 639315530897483184,
+  "RawData": {
+    "Lead": 10,
+    "Margin": 0,
+    "Catchup": 10
+  }
+}

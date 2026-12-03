@@ -1,0 +1,10 @@
+{
+  "Guid": "87a3306bcd974606953e3f1f77c21eec",
+  "Name": "TurnRelease(S)",
+  "ModelType": "SolsDawn.Gameplay.SquareExpectedSlowdown",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639315538707668431,
+  "RawData": {
+    "ExpectedTime": 0.15
+  }
+}
