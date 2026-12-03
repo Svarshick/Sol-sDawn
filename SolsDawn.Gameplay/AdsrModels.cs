@@ -115,7 +115,7 @@ public class SquareRootExpectedSlowdown : IAdsrModel
 }
 
 [AdsrModel(AllowedAdsrState.Decay | AllowedAdsrState.Release)]
-public class SquareExpectedSlowdown : IAdsrModel
+public class SquareExpected : IAdsrModel
 {
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 0.1f;
