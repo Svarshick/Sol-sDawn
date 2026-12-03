@@ -42,6 +42,14 @@ MonoGame game on .NET 10.
 - Everything code-specific is in English: code, specs, identifiers.
 - Tests use xUnit v3.
 
+## Designer workflow
+
+- The designer is a GitHub collaborator who pushes only to the `designer` branch and to `data/*` tags (`git data save`).
+- A push to `designer` runs `.github/workflows/designer.yml`: job `check` builds and runs the tests, job `land` opens the PR `designer → main` and enables auto-merge.
+- `.github/CODEOWNERS` leaves only `SolsDawn.Gameplay/**/*.cs` without an owner. A PR that changes any other file waits for the owner's approval.
+- Rulesets live in GitHub settings. `.github/rulesets/*.json` is a copy for import and reference that GitHub does not read; after a ruleset changes on GitHub, export it again into that folder.
+- `main` accepts merge commits only and requires `designer` to be up to date with it, so the designer runs `git pull origin main` before pushing.
+
 ## Specs
 
 - A spec is a `*.spec.md` file next to the code it describes.
