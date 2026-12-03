@@ -122,16 +122,22 @@ public class SquareExpectedSlowdown : IAdsrModel
 
     public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
     {
-        var range = Max(fromSpeed, speed) - toSpeed;
-        if (range <= 0f || ExpectedTime <= 0f)
+        var range = toSpeed - fromSpeed;
+        if (range == 0 || ExpectedTime <= 0)
             return toSpeed;
 
-        var normalizedSpeed = (speed - toSpeed) / range;
-        var root = Sqrt(normalizedSpeed) - dt / ExpectedTime;
-        var res = root * root * range;
-        if (res <= 0.1f)
-            return toSpeed;
+        if (range > 0 && speed < fromSpeed ||
+            range < 0 && speed > fromSpeed)
+            speed = fromSpeed;
 
-        return Max(toSpeed, toSpeed + res);
+        var timeToCurrentSpeed = ExpectedTime*Sqrt((speed - fromSpeed)/range);
+        var timeToNewSpeed = timeToCurrentSpeed + dt;
+        var newSpeed = fromSpeed + range/(ExpectedTime*ExpectedTime) * timeToNewSpeed*timeToNewSpeed;
+
+        if (range > 0 && newSpeed > toSpeed ||
+            range < 0 && newSpeed < toSpeed)
+            newSpeed = toSpeed;
+
+        return newSpeed;
     }
 }
