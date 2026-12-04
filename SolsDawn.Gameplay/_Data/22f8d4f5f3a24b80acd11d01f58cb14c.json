@@ -1,0 +1,10 @@
+{
+  "Guid": "22f8d4f5f3a24b80acd11d01f58cb14c",
+  "Name": "TurnDecay(S)",
+  "ModelType": "SolsDawn.Gameplay.SquareExpected",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639315639225634842,
+  "RawData": {
+    "ExpectedTime": 0.1
+  }
+}

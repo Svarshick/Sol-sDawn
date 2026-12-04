@@ -1,0 +1,10 @@
+{
+  "Guid": "3bea656eacfd46bf9bfdcaf21ab2253c",
+  "Name": "GameConfig_Player_Jump_Movement_Decay",
+  "ModelType": "SolsDawn.Gameplay.SquareExpected",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639315535088657277,
+  "RawData": {
+    "ExpectedTime": 0.1
+  }
+}

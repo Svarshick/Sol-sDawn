@@ -1,0 +1,10 @@
+{
+  "Guid": "947c5351b44d4da588d60b0e4b36cd29",
+  "Name": "GameConfig_Player_DownAttack_Vertical_Attack",
+  "ModelType": "SolsDawn.Gameplay.SquareExpectedAttack",
+  "CategoryTags": "ADSR: Attack",
+  "LastUpdatedTicks": 639315663462455274,
+  "RawData": {
+    "ExpectedTime": 0.4
+  }
+}
