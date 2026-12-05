@@ -56,6 +56,7 @@ internal static class Log
     public static readonly TaggedLogger Graphics = new TaggedLogger(nameof(Graphics));
     public static readonly TaggedLogger Logic = new TaggedLogger(nameof(Logic));
     public static readonly TaggedLogger Job = new TaggedLogger("Core");
+    public static readonly TaggedLogger Gameplay = new TaggedLogger(nameof(Gameplay));
 
     internal static void Write(LogLevel level, string tag, string message, string file, int line)
     {

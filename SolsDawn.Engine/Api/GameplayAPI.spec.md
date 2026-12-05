@@ -29,6 +29,7 @@ Requirements are `API-nn`.
 - **API-12** `Direction(from, to)` is `normalize(to - from)`, or `UnitX` when the points are equal.
 - **API-13** `Spawn` and `G` are nested in `GameplayAPI` (LVL-08 to LVL-11). `G.Player` is set only by Engine.
 - **API-14** `Shapes.EnemyBody(specs)` is the enemy body shape for those specs.
+- **API-15** `Print(message)`, `Warning(message)` and `Error(message)` write to the Engine log at levels Info, Warning and Error under the tag `Gameplay`, with the file and line of the designer call.
 
 ## Boundary
 
@@ -42,4 +43,4 @@ Requirements are `API-nn`.
 
 - API-01, API-04: the Gameplay build fails when designer code uses an internal member.
 - API-21 to API-24: manual check with a probe file in `SolsDawn.Gameplay` that uses `using`, `System.Math`, `System.IO.Path`, `List<T>` and allowed names; remove the probe after the check.
-- API-02, API-03, API-05, API-10 to API-14, API-20: review.
+- API-02, API-03, API-05, API-10 to API-15, API-20: review.
