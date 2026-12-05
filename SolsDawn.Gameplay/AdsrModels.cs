@@ -115,29 +115,22 @@ public class SquareRootExpectedSlowdown : IAdsrModel
 }
 
 [AdsrModel(AllowedAdsrState.Decay | AllowedAdsrState.Release)]
-public class SquareExpected : IAdsrModel
+public class SquareExpectedSlowdown : IAdsrModel
 {
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 0.1f;
 
     public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
-        var range = toSpeed - fromSpeed;
-        if (range == 0 || ExpectedTime <= 0)
+        var range = entrySpeed - toSpeed;
+        if (range <= 0 || ExpectedTime <= 0)
             return toSpeed;
 
-        if (range > 0 && speed < fromSpeed ||
-            range < 0 && speed > fromSpeed)
-            speed = fromSpeed;
-
-        var timeToCurrentSpeed = ExpectedTime*Sqrt((speed - fromSpeed)/range);
-        var timeToNewSpeed = timeToCurrentSpeed + dt;
-        var newSpeed = fromSpeed + range/(ExpectedTime*ExpectedTime) * timeToNewSpeed*timeToNewSpeed;
-
-        if (range > 0 && newSpeed > toSpeed ||
-            range < 0 && newSpeed < toSpeed)
-            newSpeed = toSpeed;
-
-        return newSpeed;
+        var normalizedSpeed = (speed - toSpeed) / range;
+        var normalizedTime = Sqrt(normalizedSpeed);
+        var root = normalizedTime - dt / ExpectedTime;
+        if (root <= 0)
+            return toSpeed;
+        return toSpeed + root * root * range;
     }
 }
