@@ -56,9 +56,9 @@ Requirements are `MOV-nn`.
 - **MOV-11** `Input.Move` is a unit vector in world space (Y up), or zero: `(right - left, up - down)` normalized, each term 1 when held and 0 otherwise. Left with right, and up with down, cancel.
 - **MOV-12** Input projection: the sign of `Dot(Input.Move, axis)`, and 0 when its absolute value is below `0.001`. The axis is the platform tangent on ground and `(1, 0)` in the air.
 - **MOV-13** Input holding. `PlayerController` keeps a tracked set of directions and a held sign, both empty at start. Each frame, before it picks the state (CMB-22), it sets `PlayerBoard.Move`:
-  1. While the tracked set is not empty and all its directions are still held, `Move` is the held sign. Other directions pressed meanwhile are ignored.
+  1. While the player is on a platform, the tracked set is not empty and all its directions are still held, `Move` is the held sign. Other directions pressed meanwhile are ignored.
   2. Otherwise `Move` is the input projection (MOV-12) of the current input. If it is not 0, it becomes the held sign and the current `Input.MoveHeld` becomes the tracked set. If it is 0, the tracked set is emptied.
-- **MOV-14** The held sign stays while the platform changes or the player leaves the ground, even if the projection on the new axis differs.
+- **MOV-14** The held sign stays while the platform changes, even if the projection on the new axis differs. Without a platform, as in a fall, step 1 of MOV-13 is skipped: `Move` is the projection on `(1, 0)` every frame, and the set held on the last frame in the air is tracked on landing.
 
 ## ADSR
 
@@ -193,8 +193,8 @@ Requirements are `MOV-nn`.
 
 - MOV-03, MOV-05, MOV-06, MOV-30 to MOV-39 and MOV-50 to MOV-53: automated tests with xUnit v3 that call `Calculate` directly with a fixed `dt`, using phase models defined in the test project.
 - MOV-31 through CFG-66: automated tests with xUnit v3.
-- MOV-11 to MOV-13: automated tests with xUnit v3 that call the projection and holding with given directions and axes.
-- MOV-01, MOV-02, MOV-04, MOV-07, MOV-10, MOV-14, MOV-40, MOV-60 to MOV-63, MOV-70 to MOV-75 and MOV-80 to MOV-85: manual check in the running game.
+- MOV-11 to MOV-14: automated tests with xUnit v3 that call the projection and holding with given directions and axes.
+- MOV-01, MOV-02, MOV-04, MOV-07, MOV-10, MOV-40, MOV-60 to MOV-63, MOV-70 to MOV-75 and MOV-80 to MOV-85: manual check in the running game.
 
 ## Known gaps
 

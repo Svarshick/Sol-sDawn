@@ -510,6 +510,17 @@ public class MoveInputTests
     }
 
     [Fact]
+    public void Holding_RecalculatesInAir()
+    {
+        var holding = new InputHolding();
+        Assert.Equal(1, (int)holding.Get(U | R, Slope));
+        Assert.Equal(1, (int)holding.Get(U | R, Flat, hold: false));
+        Assert.Equal(0, (int)holding.Get(U | R | L, Flat, hold: false));
+        Assert.Equal(-1, (int)holding.Get(U | L, Flat, hold: false));
+        Assert.Equal(-1, (int)holding.Get(U | L, -Flat));
+    }
+
+    [Fact]
     public void Holding_DoesNotTrackZero()
     {
         var holding = new InputHolding();

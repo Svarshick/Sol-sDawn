@@ -36,7 +36,7 @@ internal class PlayerController
             Log.Logic.Fatal("Player state can't be null");
 
         var axis = board.CurrentPlatform is { } platform ? PlatformWatch.Tangent(platform) : Vector2.UnitX;
-        board.Move = _move.Get(GameplayAPI.Input.MoveHeld, axis);
+        board.Move = _move.Get(GameplayAPI.Input.MoveHeld, axis, board.CurrentPlatform is not null);
 
         if (SelectState(board, specs) is { } next)
         {
