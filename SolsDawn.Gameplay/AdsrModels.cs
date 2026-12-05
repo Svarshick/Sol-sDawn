@@ -7,7 +7,7 @@ public class SimpleAttack : IAdsrModel
     [Inspect, Range(0f, 200f), Step(1f)]
     public float Acceleration = 10f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) =>
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) =>
         Min(toSpeed, speed + Acceleration * dt);
 }
 
@@ -18,7 +18,7 @@ public class LinearSlowdown : IAdsrModel
     [Inspect, Range(0f, 200f), Step(1f)]
     public float Deceleration = 10f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) =>
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) =>
         Max(toSpeed, speed - Deceleration * dt);
 }
 
@@ -28,7 +28,7 @@ public class SimpleExpectedAttack : IAdsrModel
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 1f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
         var range = toSpeed - fromSpeed;
         if (range <= 0f || ExpectedTime <= 0f)
@@ -44,7 +44,7 @@ public class SquareRootExpectedAttack : IAdsrModel
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 0.2f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
         var range = toSpeed - fromSpeed;
         if (range <= 0f || ExpectedTime <= 0f)
@@ -64,7 +64,7 @@ public class SquareExpectedAttack : IAdsrModel
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 0.3f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
         var range = toSpeed - fromSpeed;
         if (range <= 0f || ExpectedTime <= 0f)
@@ -83,7 +83,7 @@ public class LinearExpectedSlowdown : IAdsrModel
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 1f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
         var range = Max(fromSpeed, speed) - toSpeed;
         if (range <= 0f || ExpectedTime <= 0f)
@@ -99,7 +99,7 @@ public class SquareRootExpectedSlowdown : IAdsrModel
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 0.3f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
         var range = Max(fromSpeed, speed) - toSpeed;
         if (range <= 0f || ExpectedTime <= 0f)
@@ -120,7 +120,7 @@ public class SquareExpected : IAdsrModel
     [Inspect, Range(0f, 3f), Step(0.05f)]
     public float ExpectedTime = 0.1f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed)
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed)
     {
         var range = toSpeed - fromSpeed;
         if (range == 0 || ExpectedTime <= 0)

@@ -15,7 +15,7 @@ public class TestAttack : IAdsrModel
 {
     public float Acceleration = 10f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) =>
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) =>
         Math.Min(toSpeed, speed + Acceleration * dt);
 }
 
@@ -24,20 +24,26 @@ public class TestSlowdown : IAdsrModel
 {
     public float Deceleration = 10f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) =>
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) =>
         Math.Max(toSpeed, speed - Deceleration * dt);
 }
 
 [AdsrModel(AllowedAdsrState.Attack | AllowedAdsrState.Decay | AllowedAdsrState.Release)]
 public class FromEcho : IAdsrModel
 {
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) => fromSpeed;
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) => fromSpeed;
 }
 
 [AdsrModel(AllowedAdsrState.Attack | AllowedAdsrState.Decay | AllowedAdsrState.Release)]
 public class ToEcho : IAdsrModel
 {
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) => toSpeed;
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) => toSpeed;
+}
+
+[AdsrModel(AllowedAdsrState.Attack | AllowedAdsrState.Decay | AllowedAdsrState.Release)]
+public class EntryEcho : IAdsrModel
+{
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) => entrySpeed;
 }
 
 [Collection("Library")]
@@ -247,6 +253,19 @@ public sealed class MovementTests : IDisposable
 
         Assert.Equal(from, Math.Abs(EchoAdsr<FromEcho>().Calculate(velocity, inputDir, Dt, ref fromMemory)));
         Assert.Equal(to, Math.Abs(EchoAdsr<ToEcho>().Calculate(velocity, inputDir, Dt, ref toMemory)));
+    }
+
+    [Fact]
+    public void MOV33_EntrySpeedIsSetWhenThePhaseChanges()
+    {
+        var adsr = EchoAdsr<EntryEcho>();
+        var memory = new MovementMemory();
+
+        Assert.Equal(5f, adsr.Calculate(5f, 1, Dt, ref memory));
+        Assert.Equal(5f, adsr.Calculate(7f, 1, Dt, ref memory));
+        Assert.Equal(AdsrPhase.Attack, Phase(memory));
+        Assert.Equal(20f, adsr.Calculate(20f, 1, Dt, ref memory));
+        Assert.Equal(AdsrPhase.Decay, Phase(memory));
     }
 
     [Theory]

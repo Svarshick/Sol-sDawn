@@ -20,6 +20,7 @@ Requirements are `MOV-nn`.
 | Input class | None, Along or Against (MOV-35). |
 | `C`, `P` | The `ControlledSpeed` and `PeakSpeed` of a movement model. |
 | Edges | `fromSpeed` and `toSpeed`: the speeds a phase moves between (MOV-37). |
+| Entry speed | `entrySpeed`: the speed `s` on the first frame of the current phase (MOV-33). |
 | Phase | Idle, A, D, S, R, TD, TR or TA. A, D, S, R are Attack, Decay, Sustain, Release. |
 | Turn | The phases TD, TR and TA: Decay, Release and Attack of a `Dra`. |
 | Memory | A `MovementMemory` value: the phase a movement model ran on the previous frame of one Job. |
@@ -63,14 +64,14 @@ Requirements are `MOV-nn`.
 
 - **MOV-30** `Adsr` has `ControlledSpeed`, `PeakSpeed`, the phase slots `Attack`, `Decay` and `Release`, and a `Turn` slot that holds a `Dra` (MOV-40).
 - **MOV-31** `P >= C` always. `Adsr` keeps it through CFG-66: an edit that sets `PeakSpeed` below `C` lowers `ControlledSpeed` to it, and an edit of `ControlledSpeed` above `P`, or a load with `P < C`, raises `PeakSpeed` to `C`.
-- **MOV-32** The memory keeps the phase that ran on the previous frame. Zero-valued memory means Idle. Idle and S have no slot.
+- **MOV-32** The memory keeps the phase that ran on the previous frame and its entry speed. Zero-valued memory means Idle. Idle and S have no slot.
 - **MOV-33** Each `Calculate` runs these steps in order:
   1. Normalize speed (MOV-34).
   2. Classify input (MOV-35).
-  3. Select the phase (MOV-36).
+  3. Select the phase (MOV-36). If it differs from the previous phase, the entry speed becomes `s`; otherwise it is kept.
   4. Compute the new speed (MOV-37).
   5. Give it a direction (MOV-38).
-  6. Store the phase in memory.
+  6. Store the phase and the entry speed in memory.
 - **MOV-34** A speed within `0.001` of `C` is treated as exactly `C`. Otherwise, a speed within `0.001` of 0 is treated as exactly 0. This keeps float error from dropping out of S.
 - **MOV-35** Input classes, measured against the motion direction `m` of the velocity passed in:
 
@@ -97,7 +98,7 @@ Requirements are `MOV-nn`.
   | 10 | Any | None | `0 < s <= C` | R |
 
   Rows 1 to 4 are the turn: TD and TR brake the old motion, row 4 hands a turn that reached 0 to its own Attack, and TA accelerates in the new direction until `P`. Row 4 lists TD only for `C = 0`, where TR never runs.
-- **MOV-37** In Idle the new speed is 0. In S it is the speed unchanged. In any other phase the phase's slot computes it from the edges below.
+- **MOV-37** In Idle the new speed is 0. In S it is the speed unchanged. In any other phase the phase's slot computes it from the entry speed and the edges below.
 
   | Phase | Slot | `fromSpeed` | `toSpeed` |
   |---|---|---|---|
@@ -141,7 +142,7 @@ Requirements are `MOV-nn`.
 
 ## Phase models
 
-- **MOV-60** A phase model implements `IAdsrModel`: `Calculate(dt, speed, fromSpeed, toSpeed)` returns the new speed, at least 0. The result depends only on the arguments.
+- **MOV-60** A phase model implements `IAdsrModel`: `Calculate(dt, speed, entrySpeed, fromSpeed, toSpeed)` returns the new speed, at least 0. `entrySpeed` may differ from `fromSpeed`. The result depends only on the arguments.
 - **MOV-61** A phase model moves speed toward `toSpeed`, never past it, and reaches it exactly. A runs only with `speed < toSpeed`. D and TD may run with `speed > fromSpeed`, when a state is entered faster than `P`, and in `Ads` their `fromSpeed` equals `toSpeed`; the model decides how to handle this.
 - **MOV-62** `AllowedAdsrState` has `Attack`, `Decay` and `Release`. A phase slot accepts a phase model only if the model allows the slot's phase (CFG-10). The slots of `Dra` use the same phases as the slots of `Adsr`. A slot's default phase model follows CFG-25.
 - **MOV-63** Phase model types are defined in `SolsDawn.Gameplay`. Every phase required by a slot in this spec or the Combat spec needs at least one phase model type that allows it, otherwise the Library fails to initialize (CFG-26).

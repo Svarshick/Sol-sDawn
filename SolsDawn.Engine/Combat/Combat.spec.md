@@ -172,14 +172,14 @@ Blade and Fire move like a jump: a model sets the movement axis and a start spee
 - **CMB-51** On entry the job takes `h = |V.x|`, `h0 = h` and `hDir = sign(V.x)`, and creates an attack for the whole state: a pentagon hitbox moving with the player, targets `Enemy`, parry kind `Blade`.
 - **CMB-52** Each update, in order:
   1. `vd = Vertical.Calculate(-V.y, 1, dt, ref memory)`, along Y down, so an upward velocity first runs the turn (MOV-53).
-  2. If `h > 0`, `h = Horizontal.Calculate(dt, h, h0, 0)`.
+  2. If `h > 0`, `h = Horizontal.Calculate(dt, h, h0, h0, 0)`.
   3. Velocity is `(hDir * h, -vd)`.
   4. The hitbox points along the velocity, or straight down when the velocity is zero.
 
   The job never ends by itself. `PlayerController` leaves the state on ground or on a parry (CMB-22).
 - **CMB-53** When the attack's `Parried` fires, the attack is destroyed at once and `Parried` is raised. Movement does not change.
-- **CMB-54** `BounceState` has `PeakSpeed`, an `Axis` slot of category `Axis` (default by CFG-25) and a `Movement` slot that accepts A phase models (default by CFG-25). It moves by CMB-33, with the movement axis and speed from `Axis.Calculate(velocity)` on entry only. Each update, in order:
-  1. If `speed < PeakSpeed`, `speed = Movement.Calculate(dt, speed, 0, PeakSpeed)`. Otherwise speed does not change.
+- **CMB-54** `BounceState` has `PeakSpeed`, an `Axis` slot of category `Axis` (default by CFG-25) and a `Movement` slot that accepts A phase models (default by CFG-25). It moves by CMB-33, with the movement axis and speed from `Axis.Calculate(velocity)` on entry only. `speed0` is that speed. Each update, in order:
+  1. If `speed < PeakSpeed`, `speed = Movement.Calculate(dt, speed, speed0, 0, PeakSpeed)`. Otherwise speed does not change.
   2. Velocity is `movement axis * speed`.
   3. When `speed >= PeakSpeed`, the job ends in this update. The velocity stays as step 2 set it.
 

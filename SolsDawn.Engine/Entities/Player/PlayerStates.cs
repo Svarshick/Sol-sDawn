@@ -78,11 +78,12 @@ internal struct AttackMotion
 {
     public Vector2 Axis;
     public float Speed;
+    public float EntrySpeed;
 
     public bool Step(PlayerBoard board, IAdsrModel movement, float peakSpeed)
     {
         if (Speed < peakSpeed)
-            Speed = movement.Calculate(DeltaTime, Speed, 0f, peakSpeed);
+            Speed = movement.Calculate(DeltaTime, Speed, EntrySpeed, 0f, peakSpeed);
 
         board.Velocity = Axis * Speed;
         return Speed >= peakSpeed;
@@ -446,7 +447,7 @@ internal class DownAttackState : PlayerState
         {
             var vd = Vertical.GetActiveInstance().Calculate(-board.Velocity.Y, Sign.Positive, DeltaTime, ref memory);
             if (h > 0f)
-                h = Horizontal.GetActiveInstance().Calculate(DeltaTime, h, h0, 0f);
+                h = Horizontal.GetActiveInstance().Calculate(DeltaTime, h, h0, h0, 0f);
             board.Velocity = new Vector2(hDir * h, -vd);
 
             if (!attack.IsDestroyed)
@@ -473,6 +474,7 @@ internal class BounceState : PlayerState
         var board = player.Board;
         var motion = new AttackMotion();
         (motion.Axis, motion.Speed) = Axis.GetActiveInstance().Calculate(board.Velocity);
+        motion.EntrySpeed = motion.Speed;
 
         while (true)
         {
