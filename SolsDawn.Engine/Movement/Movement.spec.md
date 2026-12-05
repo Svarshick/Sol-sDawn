@@ -131,7 +131,7 @@ Requirements are `MOV-nn`.
 
 ### Turn
 
-- **MOV-40** `Dra` is a model type with the `Turn` category. It has the phase slots `Decay`, `Release` and `Attack` and no speeds: its edges are those of the movement model that holds it (MOV-37, MOV-51).
+- **MOV-40** `Dra` is a model type with the `Turn` category. It has the phase slots `Decay`, `Release` and `Attack` and no speeds: its edges are those of the movement model that holds it (MOV-37, MOV-51). The camera's `MarginAdsr` holds one too (CAM-07).
 
 ## ADS
 

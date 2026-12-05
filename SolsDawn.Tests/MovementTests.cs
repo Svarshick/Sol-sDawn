@@ -59,7 +59,7 @@ public sealed class MovementTests : IDisposable
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
-    private static TModel Put<TModel, TSlot>(CategorySlot<TSlot> slot, Action<TModel>? setup = null)
+    internal static TModel Put<TModel, TSlot>(CategorySlot<TSlot> slot, Action<TModel>? setup = null)
         where TModel : class, TSlot
         where TSlot : class
     {
@@ -70,7 +70,7 @@ public sealed class MovementTests : IDisposable
         return model;
     }
 
-    private static void PutTurn<TAttack, TSlowdown>(CategorySlot<Dra> slot, float acceleration, float deceleration)
+    internal static void PutTurn<TAttack, TSlowdown>(CategorySlot<Dra> slot, float acceleration, float deceleration)
         where TAttack : class, IAdsrModel
         where TSlowdown : class, IAdsrModel
     {
