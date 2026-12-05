@@ -73,8 +73,8 @@ public class CameraActive
 
 public class CameraFocus
 {
-    [Inspect(1f, 0f, 100f)] public int XMargin = 5;
-    [Inspect(1f, 0f, 100f)] public int YMargin = 5;
+    [Inspect(1f, 0f, 1000f)] public int XMargin = 5;
+    [Inspect(1f, 0f, 1000f)] public int YMargin = 5;
 
     [FocusPointsCategory, InspectAfter(typeof(WorldEditor), nameof(WorldEditor.DrawPlace))]
     public CategorySlot<FocusPointSet> Set = new();
@@ -105,10 +105,10 @@ public class FocusPoint : FocusPointTemplate
 [CameraMovementModel]
 public class MarginAdsr : IConstrainedModel
 {
-    [Inspect(1f, 0f, 100f)]
+    [Inspect(1f, 0f, 1000f)]
     public int ControlledMargin = 10;
 
-    [Inspect(1f, 0f, 100f)]
+    [Inspect(1f, 0f, 1000f)]
     public int PeakMargin = 15;
 
     [AdsrCategory(AllowedAdsrState.Attack)]
@@ -140,7 +140,7 @@ public class MarginAdsr : IConstrainedModel
 
 public abstract class CameraAxis
 {
-    [Inspect(1f, 0f, 100f)] public int FinishMargin = 5;
+    [Inspect(1f, 0f, 1000f)] public int FinishMargin = 5;
 
     [CameraMovementCategory]
     public CategorySlot<MarginAdsr> Movement = new();
@@ -196,11 +196,11 @@ internal static class CameraController
             Step(specs.Active.X.GetActiveInstance(), ref _x, c.X, p.X, p.X - _previous.X, extent.X, DeltaTime),
             Step(specs.Active.Y.GetActiveInstance(), ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y, DeltaTime));
         var focus = specs.Focus;
-        Camera.Position = Focus(focus.Set.GetActiveInstance(), new Vector2(focus.XMargin, focus.YMargin), c, axes, p);
+        Camera.Position = Focus(focus.Set.GetActiveInstance(), new Vector2(focus.XMargin, focus.YMargin), c, axes, p, DeltaTime);
         _previous = p;
     }
 
-    public static Vector2 Focus(FocusPointSet set, Vector2 margin, Vector2 c, Vector2 axes, Vector2 p)
+    public static Vector2 Focus(FocusPointSet set, Vector2 margin, Vector2 c, Vector2 axes, Vector2 p, float dt)
     {
         FocusPoint? best = null;
         foreach (var f in set.Points)
@@ -215,7 +215,7 @@ internal static class CameraController
         if (best is null)
             return axes;
         var target = (p + best.Position) / 2f;
-        return c + margin / 100f * (target - c);
+        return c + margin * dt / 100f * (target - c);
     }
 
     public static bool Inside(FocusPoint f, Vector2 p)
@@ -240,11 +240,11 @@ internal static class CameraController
         var input = s.Still < 2 ? s.Heading : 0;
         s.Margin = model.Movement.GetActiveInstance().Calculate(s.Margin, input, dt, ref s.Memory);
         if ((AdsrPhase)s.Memory.Phase == AdsrPhase.Idle)
-            return Move(c, p, model.FinishMargin);
+            return Move(c, p, model.FinishMargin, dt);
 
         var target = model is Forward forward ? p + input * forward.Delta / 100f * extent : p;
-        return Move(c, target, Math.Abs(s.Margin));
+        return Move(c, target, Math.Abs(s.Margin), dt);
     }
 
-    private static float Move(float c, float p, float margin) => c + margin / 100f * (p - c);
+    private static float Move(float c, float p, float margin, float dt) => c + margin * dt / 100f * (p - c);
 }

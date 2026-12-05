@@ -16,8 +16,9 @@ Requirements are `CAM-nn`.
 | `Δp` | The player's displacement along the axis since the previous camera update, so a player pressing into a wall has `Δp = 0`. |
 | Heading, `h` | The sign of the last nonzero `Δp`. |
 | Still frames | The number of consecutive updates with `Δp = 0`. |
-| Margin | A percentage `k` from 0 to 100. |
-| Move | One update toward a target `t` with margin `k`: `c = (100 − k) / 100 · c + k / 100 · t`. |
+| Margin | A percentage `k` from 0 to 1000. |
+| `dt` | The frame time in seconds. |
+| Move | One update toward a target `t` with margin `k`: `c = (100 − k · dt) / 100 · c + k · dt / 100 · t`. So `k` is the percentage of the distance per second. |
 | Input, `i` | The heading while the still frames are below 2, otherwise 0. So the first still frame keeps the input, as on a reversal that stops the player for one frame. |
 | Lead, `l` | `Delta / 100 · E`: how far ahead of the player `Forward` puts the camera. |
 | Focus point, `f` | A point in the world with an axis-aligned ellipse around it. Designers place it with the World Editor (`SolsDawn.Engine/Tools/WorldEditor.spec.md`). |
@@ -26,12 +27,12 @@ Requirements are `CAM-nn`.
 ## Models
 
 - **CAM-01** `CameraSpecs` is a model type with the `Camera` category. It has `Debug`, shown first, `Zoom`, from 0.1 to 2, and the containers `Active` and `Focus`. `Active` has two slots of category `Camera axis`: `X` and `Y`.
-- **CAM-02** `Follow` and `Forward` are the camera axis model types. `Follow` is `[Default]`. Both have the integer `FinishMargin`, from 0 to 100, and a slot `Movement` of category `Camera movement`. `Forward` also has the integer `Delta`, from 0 to 50.
-- **CAM-03** `Focus` has the integers `XMargin` and `YMargin`, from 0 to 100, a slot `Set` of category `Focus points`, and a container `Template` of type `FocusPointTemplate`. `FocusPointSet` is the only model type of that category.
+- **CAM-02** `Follow` and `Forward` are the camera axis model types. `Follow` is `[Default]`. Both have the integer `FinishMargin`, from 0 to 1000, and a slot `Movement` of category `Camera movement`. `Forward` also has the integer `Delta`, from 0 to 50.
+- **CAM-03** `Focus` has the integers `XMargin` and `YMargin`, from 0 to 1000, a slot `Set` of category `Focus points`, and a container `Template` of type `FocusPointTemplate`. `FocusPointSet` is the only model type of that category.
 - **CAM-04** `FocusPointSet` has a data field `Points` (CFG-07), a list of `FocusPoint`. `FocusPointTemplate` has `RadiusX` and `RadiusY`, from 0.1 to 100, the integer `Priority`, from 0 to 100, and `Enabled`. `FocusPoint` is a `FocusPointTemplate` with a `Position`.
 - **CAM-05** Camera models hold only configuration. The state of each axis is kept by the camera, is never saved and is reset by CAM-11.
 - **CAM-06** The camera reads `CameraSpecs` and the axis slots' active models on every update, so an edit or a swap takes effect at once (CFG-67).
-- **CAM-07** `MarginAdsr` is the only model type of category `Camera movement`. It has the integers `ControlledMargin` and `PeakMargin`, from 0 to 100, and the slots of `Adsr`: `Attack`, `Decay`, `Release` and `Turn` (MOV-30). It runs MOV-33 to MOV-39 with `C = ControlledMargin` and `P = PeakMargin`, where speed is a margin. `PeakMargin >= ControlledMargin` is kept as MOV-31 keeps `P >= C`.
+- **CAM-07** `MarginAdsr` is the only model type of category `Camera movement`. It has the integers `ControlledMargin` and `PeakMargin`, from 0 to 1000, and the slots of `Adsr`: `Attack`, `Decay`, `Release` and `Turn` (MOV-30). It runs MOV-33 to MOV-39 with `C = ControlledMargin` and `P = PeakMargin`, where speed is a margin. `PeakMargin >= ControlledMargin` is kept as MOV-31 keeps `P >= C`.
 
 ## Startup and frame
 

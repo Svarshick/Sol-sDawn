@@ -50,23 +50,23 @@ public sealed class CameraTests : IDisposable
 
         var c = Step(follow, ref state, 0f, ref p, 10f);
         Assert.Equal(AdsrPhase.Attack, Phase(state));
-        Assert.Equal(5f, c, 3);
+        Assert.Equal(0.5f, c, 3);
 
         c = Step(follow, ref state, c, ref p, 10f);
         Assert.Equal(AdsrPhase.Decay, Phase(state));
-        Assert.Equal(8f, c, 3);
+        Assert.Equal(0.89f, c, 3);
 
         c = Step(follow, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Sustain, Phase(state));
-        Assert.Equal(10.4f, c, 3);
+        Assert.Equal(1.2722f, c, 3);
 
         c = Step(follow, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Release, Phase(state));
-        Assert.Equal(10.4f, c, 3);
+        Assert.Equal(1.2722f, c, 3);
 
         c = Step(follow, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Idle, Phase(state));
-        Assert.Equal(11.36f, c, 3);
+        Assert.Equal(1.459478f, c, 3);
     }
 
     [Fact]
@@ -80,11 +80,11 @@ public sealed class CameraTests : IDisposable
         c = Step(follow, ref state, c, ref p, 10f);
         c = Step(follow, ref state, c, ref p, -10f);
         Assert.Equal(AdsrPhase.TurnRelease, Phase(state));
-        Assert.Equal(8f, c, 3);
+        Assert.Equal(0.89f, c, 3);
 
         c = Step(follow, ref state, c, ref p, -10f);
         Assert.Equal(AdsrPhase.TurnAttack, Phase(state));
-        Assert.Equal(4f, c, 3);
+        Assert.Equal(0.8455f, c, 3);
     }
 
     [Fact]
@@ -95,35 +95,36 @@ public sealed class CameraTests : IDisposable
         var p = 0f;
 
         var c = Step(forward, ref state, 0f, ref p, 10f);
-        Assert.Equal(10f, c, 3);
+        Assert.Equal(1f, c, 3);
 
         c = Step(forward, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Decay, Phase(state));
-        Assert.Equal(12f, c, 3);
+        Assert.Equal(1.38f, c, 3);
 
         c = Step(forward, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Release, Phase(state));
-        Assert.Equal(12f, c, 3);
+        Assert.Equal(1.38f, c, 3);
 
         c = Step(forward, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Idle, Phase(state));
-        Assert.Equal(11.8f, c, 3);
+        Assert.Equal(1.4662f, c, 3);
 
         c = Step(forward, ref state, c, ref p, -10f);
         Assert.Equal(AdsrPhase.Attack, Phase(state));
-        Assert.Equal(0.9f, c, 3);
+        Assert.Equal(0.89289f, c, 3);
     }
 
+    private const float FocusDt = 0.5f;
     private static readonly Vector2 Before = new(0f, 0f);
     private static readonly Vector2 Axes = new(7f, 7f);
 
     private static FocusPoint Point(float x, float y, int priority = 0, bool enabled = true) =>
         new() { Position = new Vector2(x, y), RadiusX = 10f, RadiusY = 5f, Priority = priority, Enabled = enabled };
 
-    private static Vector2 Focus(Vector2 p, params FocusPoint[] points) => Focus(new Vector2(50f), p, points);
+    private static Vector2 Focus(Vector2 p, params FocusPoint[] points) => Focus(new Vector2(100f), p, points);
 
     private static Vector2 Focus(Vector2 margin, Vector2 p, params FocusPoint[] points) =>
-        CameraController.Focus(new FocusPointSet { Points = [..points] }, margin, Before, Axes, p);
+        CameraController.Focus(new FocusPointSet { Points = [..points] }, margin, Before, Axes, p, FocusDt);
 
     [Fact]
     public void CAM30_AxisStepsStandOutsideEveryEnabledPoint()
@@ -144,7 +145,7 @@ public sealed class CameraTests : IDisposable
     [Fact]
     public void CAM31_StepsFromBeforeTheAxesToHalfwayBetweenPlayerAndPoint()
     {
-        Assert.Equal(new Vector2(3f, 0.5f), Focus(new Vector2(50f, 25f), new Vector2(4f, 0f), Point(8f, 4f)));
+        Assert.Equal(new Vector2(3f, 0.5f), Focus(new Vector2(100f, 50f), new Vector2(4f, 0f), Point(8f, 4f)));
     }
 
     [Fact]
