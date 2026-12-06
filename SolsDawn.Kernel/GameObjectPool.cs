@@ -66,6 +66,7 @@ public static class GameObjectPool
 
             go.Components.Clear();
             go.ComponentsToAdd.Clear();
+            go.Parent = null;
         }
         else if (go.IsDirty)
         {

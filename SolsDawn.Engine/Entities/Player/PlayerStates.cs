@@ -119,7 +119,6 @@ internal class IdleState : PlayerState
     public override async Job Job(Player player)
     {
         player.Board.Velocity = Vector2.Zero;
-        player.Animator.Player.TryPlay(PlayerAnimations.Idle);
     }
 }
 
@@ -307,7 +306,7 @@ internal class BladeState : PlayerState, IConstrainedModel
     private Attack CreateHitbox(Player player)
     {
         var attackObject = CreateObject();
-        attackObject.Transform.Parent = player.Transform;
+        attackObject.Parent = player.GameObject;
         var attack = new Attack(attackObject, CombatMath.Pentagon(Length, HalfWidth, TipLength), Side.Enemy, ParryKind.Blade);
         attack.Parried.OnFire(() => attack.Destroy());
         return attack;
@@ -341,7 +340,8 @@ internal class FireState : PlayerState, IConstrainedModel
         var board = player.Board;
         var center = player.Transform.Position;
         var aim = CombatMath.Direction(center, board.AttackPointer);
-        Effects.Start(() => Shot(center, aim));
+        var layer = player.Look.AttackLayer;
+        Effects.Start(() => Shot(center, aim, layer));
 
         var motion = new AttackMotion();
         var memory = new MovementMemory();
@@ -368,7 +368,7 @@ internal class FireState : PlayerState, IConstrainedModel
         }
     }
 
-    private async Job Shot(Vector2 center, Vector2 aim)
+    private async Job Shot(Vector2 center, Vector2 aim, float layer)
     {
         var end = center + aim * Distance;
 
@@ -398,17 +398,17 @@ internal class FireState : PlayerState, IConstrainedModel
             var radius = ExplosionRadius;
             var duration = ExplosionDuration;
             var color = ExplosionColor;
-            Effects.Start(() => Explosion(parryPoint, radius, duration, color));
+            Effects.Start(() => Explosion(parryPoint, radius, duration, color, layer));
         });
 
         await attack.Resolved;
-        Game.AnimationsPool.Add(new LineTraceAnimation(center, end, Width, TraceDuration, TraceColor));
+        Traces.Line(center, end, Width, TraceDuration, TraceColor, layer);
     }
 
-    private static async Job Explosion(Vector2 position, float radius, float duration, Color color)
+    private static async Job Explosion(Vector2 position, float radius, float duration, Color color, float layer)
     {
         var attack = new Attack(CreateObject(position), Shapes.Circle(radius), Side.Player | Side.Enemy, ParryKind.None);
-        Game.AnimationsPool.Add(new CircleTraceAnimation(position, radius, duration, color));
+        Traces.Shape(Shapes.Circle(radius), position, 0, duration, color, layer);
         await attack.Resolved;
     }
 }
@@ -435,7 +435,7 @@ internal class DownAttackState : PlayerState
         var memory = new MovementMemory();
 
         var attackObject = CreateObject();
-        attackObject.Transform.Parent = player.Transform;
+        attackObject.Parent = player.GameObject;
         var attack = new Attack(attackObject, CombatMath.Pentagon(Length, HalfWidth, TipLength), Side.Enemy, ParryKind.Blade);
         attack.Parried.OnFire(() =>
         {

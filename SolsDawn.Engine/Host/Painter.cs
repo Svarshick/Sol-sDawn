@@ -1,360 +1,167 @@
+extern alias Extended;
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Apos.Shapes;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using nkast.Aether.Physics2D.Collision.Shapes;
+using Matrix3x2 = Extended::MonoGame.Extended.Matrix3x2;
 
 namespace SolsDawn.Engine;
 
-using System;
-using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+internal enum DrawKind : byte
+{
+    Circle,
+    CircleBorder,
+    Rectangle,
+    Triangle,
+    Line,
+    Texture
+}
+
+internal struct DrawCommand
+{
+    public float Layer;
+    public int Order;
+    public DrawKind Kind;
+    public Vector2 A;
+    public Vector2 B;
+    public Vector2 C;
+    public float F0;
+    public float F1;
+    public Color Color;
+    public Texture2D? Texture;
+    public Matrix World;
+    public Rectangle Source;
+}
 
 internal class Painter
 {
-    private readonly ShapeBatch _shapeBatch;
-    private readonly List<(Action DrawCommand, float Layer)> _drawCommands;
+    public const float DebugLayer = 1e6f;
 
-    public Painter(GraphicsDevice graphicsDevice)
+    private static readonly Comparison<DrawCommand> ByLayer = (x, y) =>
     {
-        _shapeBatch = new ShapeBatch(graphicsDevice);
-        _drawCommands = new();
+        var layer = x.Layer.CompareTo(y.Layer);
+        return layer != 0 ? layer : x.Order.CompareTo(y.Order);
+    };
+
+    private readonly ShapeBatch? _shapeBatch;
+    private readonly List<DrawCommand> _commands = new();
+
+    public Painter(GraphicsDevice? graphicsDevice)
+    {
+        if (graphicsDevice is not null)
+            _shapeBatch = new ShapeBatch(graphicsDevice);
     }
 
-    public void DoDraws()
+    internal ReadOnlySpan<DrawCommand> Sort()
     {
-        _drawCommands.Sort((x, y) => x.Layer.CompareTo(y.Layer));
-
-        foreach (var (drawCommand, _) in _drawCommands)
-            drawCommand();
-
-        _drawCommands.Clear();
+        var commands = CollectionsMarshal.AsSpan(_commands);
+        commands.Sort(ByLayer);
+        return commands;
     }
 
-    public void Begin(
-        Matrix? view = null,
-        Matrix? projection = null,
-        BlendState? blendState = null,
-        SamplerState? samplerState = null,
-        DepthStencilState? depthStencilState = null,
-        RasterizerState? rasterizerState = null)
-        => _shapeBatch.Begin(view, projection, blendState, samplerState, depthStencilState, rasterizerState);
+    internal void Clear() => _commands.Clear();
 
-    public void End() => _shapeBatch.End();
+    public void DoDraws(Matrix view)
+    {
+        var batch = _shapeBatch ?? throw new InvalidOperationException("Painter has no graphics device");
+        batch.Begin(view: view, samplerState: SamplerState.PointClamp, rasterizerState: RasterizerState.CullNone);
+        foreach (ref readonly var c in Sort())
+        {
+            switch (c.Kind)
+            {
+                case DrawKind.Circle:
+                    batch.FillCircle(c.A, c.F0, c.Color);
+                    break;
+                case DrawKind.CircleBorder:
+                    batch.BorderCircle(c.A, c.F0, c.Color, c.F1);
+                    break;
+                case DrawKind.Rectangle:
+                    batch.FillRectangle(c.A - c.B / 2, c.B, c.Color, rotation: c.F0);
+                    break;
+                case DrawKind.Triangle:
+                    batch.FillTriangle(c.A, c.B, c.C, c.Color);
+                    break;
+                case DrawKind.Line:
+                    batch.FillLine(c.A, c.B, c.F0, c.Color);
+                    break;
+                case DrawKind.Texture:
+                    var w = c.World;
+                    var s = c.Source;
+                    batch.Draw(
+                        c.Texture!,
+                        new Matrix3x2(w.M11, w.M12, w.M21, w.M22, w.M41, w.M42),
+                        new Matrix3x2(s.Width, 0, 0, s.Height, s.X, s.Y),
+                        c.Color);
+                    break;
+            }
+        }
+        batch.End();
+        Clear();
+    }
 
-    #region Circle
+    private void Add(DrawCommand command)
+    {
+        command.Order = _commands.Count;
+        _commands.Add(command);
+    }
 
-    public void DrawCircle(
-        float layer,
-        Vector2 center,
-        float radius,
-        Gradient fill,
-        Gradient border,
-        float thickness = 0.1f,
-        float rotation = 0.0f,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.DrawCircle(center, radius, fill, border, thickness, rotation, aaSize, dash),
-            layer));
+    public void FillCircle(float layer, Vector2 center, float radius, Color color) =>
+        Add(new DrawCommand { Layer = layer, Kind = DrawKind.Circle, A = center, F0 = radius, Color = color });
 
-    public void FillCircle(
-        float layer,
-        Vector2 center,
-        float radius,
-        Gradient g,
-        float rotation = 0.0f,
-        float aaSize = 1.5f)
-        => _drawCommands.Add((
-            () => _shapeBatch.FillCircle(center, radius, g, rotation, aaSize),
-            layer));
+    public void BorderCircle(float layer, Vector2 center, float radius, Color color, float thickness) =>
+        Add(new DrawCommand { Layer = layer, Kind = DrawKind.CircleBorder, A = center, F0 = radius, F1 = thickness, Color = color });
 
-    public void BorderCircle(
-        float layer,
-        Vector2 center,
-        float radius,
-        Gradient g,
-        float thickness = 0.1f,
-        float rotation = 0.0f,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.BorderCircle(center, radius, g, thickness, rotation, aaSize, dash),
-            layer));
+    public void FillRectangle(float layer, Vector2 center, Vector2 size, Color color, float rotation = 0) =>
+        Add(new DrawCommand { Layer = layer, Kind = DrawKind.Rectangle, A = center, B = size, F0 = rotation, Color = color });
 
-    #endregion
+    public void FillTriangle(float layer, Vector2 a, Vector2 b, Vector2 c, Color color) =>
+        Add(new DrawCommand { Layer = layer, Kind = DrawKind.Triangle, A = a, B = b, C = c, Color = color });
 
-    #region Rectangle
+    public void FillLine(float layer, Vector2 a, Vector2 b, float radius, Color color) =>
+        Add(new DrawCommand { Layer = layer, Kind = DrawKind.Line, A = a, B = b, F0 = radius, Color = color });
 
-    public void DrawRectangle(
-        float layer,
-        Vector2 xy,
-        Vector2 size,
-        Gradient fill,
-        Gradient border,
-        float thickness = 0.1f,
-        CornerRadii cornerRadii = default(CornerRadii),
-        float rotation = 0.0f,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.DrawRectangle(xy, size, fill, border, thickness, cornerRadii, rotation, aaSize, dash),
-            layer));
+    public void DrawTexture(float layer, Texture2D texture, Matrix world, Rectangle source, Color mask) =>
+        Add(new DrawCommand { Layer = layer, Kind = DrawKind.Texture, Texture = texture, World = world, Source = source, Color = mask });
 
-    public void FillRectangle(
-        float layer,
-        Vector2 center,
-        Vector2 size,
-        Gradient g,
-        CornerRadii cornerRadii = default(CornerRadii),
-        float rotation = 0.0f,
-        float aaSize = 1.5f)
-        => _drawCommands.Add((
-            () => _shapeBatch.FillRectangle(new Vector2(center.X - size.X/2, center.Y - size.Y/2), size, g, cornerRadii, rotation, aaSize),
-            layer));
-    
-    #endregion
-
-    #region Triangle
-
-    public void FillTriangle(
-        float layer,
-        Vector2 a,
-        Vector2 b,
-        Vector2 c,
-        Gradient g,
-        float rounded = 0.0f,
-        float aaSize = 1.5f)
-        => _drawCommands.Add((
-            () => _shapeBatch.FillTriangle(a, b, c, g, rounded, aaSize),
-            layer));
-
-    public void DrawTriangle(
-        float layer,
-        Vector2 a,
-        Vector2 b,
-        Vector2 c,
-        Gradient fill,
-        Gradient border,
-        float thickness = 0.1f,
-        float rounded = 0.0f,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.DrawTriangle(a, b, c, fill, border, thickness, rounded, aaSize, dash),
-            layer));
-
-    #endregion
-
-    #region Path
-
-    public void FillPath(
-        float layer,
-        Vector2[] points,
-        float radius,
-        Gradient g,
-        PathJoin join = PathJoin.Round,
-        PathCap cap = PathCap.Round,
-        PathCap? capEnd = null,
-        float miterLimit = 4f,
-        float aaSize = 1.5f,
-        bool closed = false,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.FillPath(points, radius, g, join, cap, capEnd, miterLimit, aaSize, closed, dash),
-            layer));
-
-    public void DrawPath(
-        float layer,
-        Vector2[] points,
-        float radius,
-        Gradient fill,
-        Gradient border,
-        float thickness = 0.1f,
-        PathJoin join = PathJoin.Round,
-        PathCap cap = PathCap.Round,
-        PathCap? capEnd = null,
-        float miterLimit = 4f,
-        float aaSize = 1.5f,
-        bool closed = false,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.DrawPath(points, radius, fill, border, thickness, join, cap, capEnd, miterLimit, aaSize,
-                closed, dash),
-            layer));
-
-    #endregion
-
-    #region Line
-
-    public void FillLine(
-        float layer,
-        Vector2 a,
-        Vector2 b,
-        float radius,
-        Gradient g,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.FillLine(a, b, radius, g, aaSize, dash),
-            layer));
-
-    public void DrawLine(
-        float layer,
-        Vector2 a,
-        Vector2 b,
-        float radius,
-        Gradient fill,
-        Gradient border,
-        float thickness = 0.1f,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.DrawLine(a, b, radius, fill, border, thickness, aaSize, dash),
-            layer));
-
-    #endregion
-
-    #region Ring
-
-    public void FillRing(
-        float layer,
-        Vector2 center,
-        float angle1,
-        float angle2,
-        float radius1,
-        float radius2,
-        Gradient g,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.FillRing(center, angle1, angle2, radius1, radius2, g, aaSize, dash),
-            layer));
-
-    public void DrawRing(
-        float layer,
-        Vector2 center,
-        float angle1,
-        float angle2,
-        float radius1,
-        float radius2,
-        Gradient fill,
-        Gradient border,
-        float thickness = 0.1f,
-        float aaSize = 1.5f,
-        DashStyle dash = default)
-        => _drawCommands.Add((
-            () => _shapeBatch.DrawRing(center, angle1, angle2, radius1, radius2, fill, border, thickness, aaSize, dash),
-            layer));
-
-    #endregion
-
-    public void BorderShape(
-        float layer,
-        Shape shape,
-        Vector2 position,
-        float rotation,
-        Color color,
-        float thickness = 0.1f)
+    public void FillShape(float layer, Shape shape, Vector2 position, float rotation, Color color)
     {
         switch (shape)
         {
-            case PolygonShape polygonShape:
-                BorderPolygon(layer, polygonShape, position, rotation, color, thickness);
+            case CircleShape circle:
+                FillCircle(layer, position + circle.Position.Rotated(rotation), circle.Radius, color);
                 break;
-            case CircleShape circleShape:
-                BorderCircle(layer, position, circleShape.Radius, color, thickness);
+            case PolygonShape polygon:
+                var vertices = polygon.Vertices;
+                var first = position + vertices[0].Rotated(rotation);
+                for (int i = 1; i < vertices.Count - 1; i++)
+                    FillTriangle(layer, first, position + vertices[i].Rotated(rotation), position + vertices[i + 1].Rotated(rotation), color);
+                break;
+        }
+    }
+
+    public void BorderShape(float layer, Shape shape, Vector2 position, float rotation, Color color, float thickness)
+    {
+        switch (shape)
+        {
+            case CircleShape circle:
+                BorderCircle(layer, position + circle.Position.Rotated(rotation), circle.Radius, color, thickness);
+                break;
+            case PolygonShape polygon:
+                var vertices = polygon.Vertices;
+                var previous = position + vertices[^1].Rotated(rotation);
+                for (int i = 0; i < vertices.Count; i++)
+                {
+                    var current = position + vertices[i].Rotated(rotation);
+                    FillLine(layer, previous, current, thickness / 2, color);
+                    previous = current;
+                }
                 break;
             case EdgeShape edge:
                 FillLine(layer, position + edge.Vertex1.Rotated(rotation), position + edge.Vertex2.Rotated(rotation), thickness / 2, color);
                 break;
         }
-    }
-
-    public void BorderPolygon(
-        float layer,
-        PolygonShape polygon,
-        Vector2 position,
-        float rotation,
-        Color color,
-        float thickness = 0.1f)
-        => _drawCommands.Add((() =>
-            {
-                var vertices = polygon.Vertices;
-                if (vertices.Count < 2)
-                    return;
-
-                var cos = MathF.Cos(rotation);
-                var sin = MathF.Sin(rotation);
-
-                var previous = new Vector2(
-                    vertices[^1].X * cos - vertices[^1].Y * sin + position.X,
-                    vertices[^1].X * sin + vertices[^1].Y * cos + position.Y);
-
-                for (int i = 0; i < vertices.Count; i++)
-                {
-                    var current = new Vector2(
-                        vertices[i].X * cos - vertices[i].Y * sin + position.X,
-                        vertices[i].X * sin + vertices[i].Y * cos + position.Y
-                    );
-                    _shapeBatch.FillLine(previous, current, thickness/2, color);
-                    previous = current;
-                }
-            },
-            layer));
-
-    public void FillArrow(
-        float layer,
-        Vector2 from,
-        Vector2 direction,
-        float tailLength,
-        float tailWidth,
-        float headLength,
-        float headWidth,
-        Color color)
-    {
-        if (direction == Vector2.Zero)
-            return;
-
-        direction.Normalize();
-        var perp = new Vector2(-direction.Y, direction.X);
-
-        var tailEnd = from + direction * tailLength;
-        var tip = tailEnd + direction * headLength;
-
-        var headLeft = tailEnd + perp * (headWidth * 0.5f);
-        var headRight = tailEnd - perp * (headWidth * 0.5f);
-
-        FillLine(layer, from, tailEnd, tailWidth * 0.5f, color);
-        FillTriangle(layer, tip, headLeft, headRight, color);
-    }
-
-    public void FillArrowPentagon(
-        float layer,
-        Vector2 from,
-        Vector2 direction,
-        float tailLength,
-        float tailWidth,
-        float headLength,
-        float headWidth,
-        Color color)
-    {
-        if (direction == Vector2.Zero)
-            return;
-
-        direction.Normalize();
-        var perp = new Vector2(-direction.Y, direction.X);
-
-        var tailEnd = from + direction * tailLength;
-
-        var v0Tip = tailEnd + direction * headLength;
-        var v1HeadRight = tailEnd - perp * (headWidth * 0.5f);
-        var v2TailRight = from - perp * (tailWidth * 0.5f);
-        var v3TailLeft = from + perp * (tailWidth * 0.5f);
-        var v4HeadLeft = tailEnd + perp * (headWidth * 0.5f);
-
-
-        FillTriangle(layer, v0Tip, v4HeadLeft, v1HeadRight, color);
-        
-        FillTriangle(layer, v4HeadLeft, v3TailLeft, v2TailRight, color);
-        FillTriangle(layer, v4HeadLeft, v2TailRight, v1HeadRight, color);
     }
 }

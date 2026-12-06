@@ -15,6 +15,25 @@ internal static class Physics
 
     internal static void Add(Collider collider) => CollidersToAdd.Add(collider);
 
+    internal static void DrawOverlay(Painter painter)
+    {
+        Draw(Colliders);
+        Draw(CollidersToAdd);
+        return;
+
+        void Draw(List<Collider> colliders)
+        {
+            foreach (var collider in colliders)
+            {
+                if (collider.IsDestroyed)
+                    continue;
+                var style = Debug.Collider.Of(collider.Kind);
+                if (style.Enabled)
+                    painter.BorderShape(Painter.DebugLayer, collider.Shape, collider.Transform.WorldPosition, collider.Transform.WorldRotation, style.Color, style.Thickness);
+            }
+        }
+    }
+
     private static void Sync()
     {
         if (_activeCasts > 0)
@@ -114,90 +133,29 @@ internal sealed class Collider : Component
 {
     public Shape Shape;
     public readonly Category Layer;
+    public readonly ColliderKind Kind;
 
-    private readonly ColliderAnimation _animation;
     private readonly double _activationTime;
 
-    public Collider(GameObject go, Shape shape, Category layer, Debug.Collider.Category debugCategory = Debug.Collider.Category.Default) : base(go)
+    public Collider(GameObject go, Shape shape, Category layer, ColliderKind kind) : base(go)
     {
         Shape = shape;
         Layer = layer;
+        Kind = kind;
         _activationTime = Time.TotalGameTime.TotalSeconds;
-        _animation = new ColliderAnimation(debugCategory, this, 1);
-        _animation.Transform.Position = Transform.WorldPosition;
-        _animation.Transform.Rotation = Transform.WorldRotation;
-        Game.AnimationsPool?.Add(_animation);
         Physics.Add(this);
     }
 
     public nkast.Aether.Physics2D.Common.Transform Pose => new(Transform.WorldPosition, Transform.WorldRotation);
 
-    public override void Update()
-    {
-        _animation.Transform.Position = Transform.WorldPosition;
-        _animation.Transform.Rotation = Transform.WorldRotation;
-    }
-
     public override void OnDestroyImmediate()
     {
-        float minimalTime = _animation.Category switch
-        {
-            Debug.Collider.Category.Default => Debug.Collider.DefaultMinimalTime,
-            Debug.Collider.Category.Attack => Debug.Collider.AttackMinimalTime,
-            Debug.Collider.Category.Parry => Debug.Collider.ParryMinimalTime,
-            _ => throw Log.Physics.FatalException()
-        };
+        var style = Debug.Collider.Of(Kind);
+        if (!style.Enabled)
+            return;
 
-        var timeToEnd = _activationTime + minimalTime - Time.TotalGameTime.TotalSeconds;
-        if (timeToEnd > 0)
-        {
-            _animation.Transform.Position = Transform.WorldPosition;
-            _animation.Transform.Rotation = Transform.WorldRotation;
-            _animation.TimeToKill = timeToEnd;
-        }
-        else
-        {
-            _animation.Kill();
-        }
-    }
-}
-
-internal class ColliderAnimation : Animation
-{
-    public readonly Debug.Collider.Category Category;
-    public readonly float Layer;
-    private readonly Collider _collider;
-
-    public ColliderAnimation(Debug.Collider.Category category, Collider collider, float layer = 0)
-    {
-        Category = category;
-        Layer = layer;
-        _collider = collider;
-    }
-
-    public override void Draw()
-    {
-        Color color;
-        float thickness;
-
-        switch (Category)
-        {
-            case Debug.Collider.Category.Default:
-                color = Debug.Collider.DefaultColor;
-                thickness = Debug.Collider.DefaultThickness;
-                break;
-            case Debug.Collider.Category.Parry:
-                color = Debug.Collider.ParryColor;
-                thickness = Debug.Collider.ParryThickness;
-                break;
-            case Debug.Collider.Category.Attack:
-                color = Debug.Collider.AttackColor;
-                thickness = Debug.Collider.AttackThickness;
-                break;
-            default:
-                throw Log.Physics.FatalException();
-        }
-
-        Game.Painter.BorderShape(Layer, _collider.Shape, Transform.WorldPosition, Transform.Rotation, color, thickness);
+        var remaining = (float)(_activationTime + style.MinimalTime - Time.TotalGameTime.TotalSeconds);
+        if (remaining > 0)
+            GameplayAPI.Traces.Shape(Shape, Transform.WorldPosition, Transform.WorldRotation, remaining, style.Color, Painter.DebugLayer, style.Thickness);
     }
 }

@@ -4,18 +4,20 @@ using static SolsDawn.Engine.GameplayAPI;
 
 namespace SolsDawn.Engine;
 
-public class Enemy : Entity<EnemyBoard, EnemyAnimations>
+public class Enemy : Entity<EnemyBoard>
 {
     public readonly Hurtbox Hurtbox;
+    private readonly EnemyBody _body;
     private (float Width, float Height) _bodySize;
 
-    internal Enemy(GameObject go, EnemyBoard board, EnemyAnimations animation)
-        : base(go, null, board, animation, BodyShape(board.Specs.GetActiveInstance()), Layer.Enemy)
+    internal Enemy(GameObject go, EnemyBoard board, EnemyLook look)
+        : base(go, null, board, BodyShape(board.Specs.GetActiveInstance()), Layer.Enemy)
     {
         var hurtboxObject = CreateObject();
-        hurtboxObject.Transform.Parent = go.Transform;
+        hurtboxObject.Parent = go;
         Hurtbox = new Hurtbox(hurtboxObject, BodyShape(board.Specs.GetActiveInstance()), Side.Enemy);
-        Hurtbox.Hit.OnFire(() => Animator.Player.TryPlay(AnimationSet.Hit));
+        _body = new EnemyBody(this, look);
+        Hurtbox.Hit.OnFire(_body.OnHit);
         var specs = board.Specs.GetActiveInstance();
         _bodySize = (specs.Width, specs.Height);
     }
@@ -32,6 +34,8 @@ public class Enemy : Entity<EnemyBoard, EnemyAnimations>
 
     internal static nkast.Aether.Physics2D.Collision.Shapes.Shape BodyShape(EnemySpecs specs) =>
         Shapes.Rectangle(specs.Width, specs.Height);
+
+    public Sprite? Body => _body.Sprite;
 
     internal Job? Behaviour;
 

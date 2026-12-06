@@ -57,6 +57,51 @@ public sealed class GameObject : IUpdatable, IDrawable, IComparable<GameObject>
     public bool IsDestroyed { get; private set; } = false;
     
     public readonly Transform2 Transform = new();
+
+    private GameObject? _parent;
+    private readonly List<GameObject> _children = new();
+
+    public IReadOnlyList<GameObject> Children => _children;
+
+    public GameObject? Parent
+    {
+        get => _parent;
+        set
+        {
+            if (_parent == value)
+                return;
+
+            if (value is not null)
+            {
+                if (value.IsDestroyed)
+                    throw new InvalidOperationException("Parent is destroyed");
+                for (var ancestor = value; ancestor is not null; ancestor = ancestor._parent)
+                {
+                    if (ancestor == this)
+                        throw new InvalidOperationException("Parent can't be the object itself or its descendant");
+                }
+            }
+
+            _parent?._children.Remove(this);
+            _parent = value;
+            _parent?._children.Add(this);
+            Transform.Parent = value?.Transform;
+        }
+    }
+
+    public void Detach()
+    {
+        if (_parent is null)
+            return;
+
+        var position = Transform.WorldPosition;
+        var rotation = Transform.WorldRotation;
+        var scale = Transform.WorldScale;
+        Parent = null;
+        Transform.Position = position;
+        Transform.Rotation = rotation;
+        Transform.Scale = scale;
+    }
     
     public GameObject()
     {
@@ -87,6 +132,9 @@ public sealed class GameObject : IUpdatable, IDrawable, IComparable<GameObject>
                 component.OnDestroyImmediate();
             }
         }
+
+        for (int i = 0; i < _children.Count; i++)
+            _children[i].Destroy();
     }
 
     public int CompareTo(GameObject? other) => GetHashCode().CompareTo(other?.GetHashCode());

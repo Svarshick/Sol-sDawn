@@ -96,6 +96,8 @@ public class Job
         _trackedResources.Add(resource);
     }
 
+    internal void UntrackResource(object resource) => _trackedResources.Remove(resource);
+
     internal void StartTimer(Timer timer)
     {
         if (IsEnded)

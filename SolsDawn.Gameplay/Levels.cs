@@ -11,8 +11,8 @@ public static class Levels
         Spawn.Platform(new Vector2(0, 4), 10);
         Spawn.Platform(new Vector2(60, 10), 100, ASin(10 / 50f));
 
-        Spawn.Player(new Vector2(6, 4), Config.Player);
-        Spawn.Enemy(new Vector2(14, 1.5f), Config.Enemy, EnemyBehaviours.Duelist);
+        Spawn.Player(new Vector2(6, 4), Config.Player, Sprites.Ducky);
+        Spawn.Enemy(new Vector2(14, 1.5f), Config.Enemy, Sprites.Enemy, EnemyBehaviours.Duelist);
 
         while (true)
             await NextFrame();

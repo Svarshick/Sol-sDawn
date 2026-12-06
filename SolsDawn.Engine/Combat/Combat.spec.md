@@ -2,7 +2,7 @@
 
 This spec is the source of truth. Where the code disagrees, the code is wrong unless the spec is changed first.
 
-Code: `SolsDawn.Engine/Combat/`, and in `SolsDawn.Engine/Entities/` the attack states in `PlayerStates.cs`, `PlayerController.cs`, `Player.cs`, `PlayerAnimations.cs`, `Enemy.cs`, `EnemyAnimations.cs`; the after phase of `LevelRunner.cs`, the debug category of `Collider` and the collider list in `Physics.cs`.
+Code: `SolsDawn.Engine/Combat/`, and in `SolsDawn.Engine/Entities/` the attack states in `PlayerStates.cs`, `PlayerController.cs`, `Player.cs`, `Enemy.cs`; the after phase of `LevelRunner.cs`, the collider kinds of combat objects and the collider list in `Physics.cs`.
 
 Requirements are `CMB-nn`.
 
@@ -35,7 +35,7 @@ Requirements are `CMB-nn`.
 - **CMB-03** `Attack` has a `Collider`, `Targets`, a parry kind, a `Hit` event stream, `LastTarget` (the hurtbox of the latest hit), a `Parried` event, `ParriedBoxes` (the parryboxes of its parry), `ParryPoint` (empty unless the attacker sets it) and an `AlreadyHit` set of hurtboxes.
 - **CMB-04** Every combat object is created inside a job and is a resource of its owner job, so killing that job destroys it.
 - **CMB-05** Combat colliders use layer `None`, so movement casts never see them.
-- **CMB-06** Combat colliders are drawn by the collider debug draw with a category: `Default` for hurtboxes, `Parry` for parryboxes, `Attack` for attacks.
+- **CMB-06** Combat colliders have the collider overlay kinds (ANM-60) `Hurtbox` for hurtboxes, `Parrybox` for parryboxes and `Attack` for attacks.
 - **CMB-07** `Physics` adds and removes colliders lazily. A new collider joins the cast list at the start of the next outermost `CircleCast`. A destroyed collider is skipped at once and leaves the list at the start of the next outermost `CircleCast`. A cast started from inside another cast, for example from a filter, never changes the list.
 
 ## Resolve
@@ -163,8 +163,8 @@ Blade and Fire move like a jump: a model sets the movement axis and a start spee
   2. The attack's `ParryPoint` is set to it.
   3. The attack becomes a rectangle `t` long and `Width` wide from the center to the parry point. It still hits in pass 2.
   4. An explosion starts at the parry point (CMB-45).
-- **CMB-44** A trace line of `Width` goes from the center to the far end of the attack and fades out over `TraceDuration`.
-- **CMB-45** The explosion is an attack: a circle of `ExplosionRadius`, targets `Player` and `Enemy`, parry kind `None`. Its owner job is the `Effects` job of the level runner, not the fire state job. It takes part in exactly one Resolve. A filled circle of `ExplosionColor` fades out over `ExplosionDuration`.
+- **CMB-44** A line trace (ANM-52) of `Width` and `TraceColor` goes from the center to the far end of the attack and fades out over `TraceDuration`.
+- **CMB-45** The explosion is an attack: a circle of `ExplosionRadius`, targets `Player` and `Enemy`, parry kind `None`. Its owner job is the `Effects` job of the level runner, not the fire state job. It takes part in exactly one Resolve. A shape trace (ANM-53) of the filled circle in `ExplosionColor` fades out over `ExplosionDuration`.
 
 ## DownAttackState and BounceState
 
@@ -185,8 +185,8 @@ Blade and Fire move like a jump: a model sets the movement axis and a start spee
 
 ## Hits and visuals
 
-- **CMB-60** There is no health. When a hurtbox's `Hit` fires, its entity blinks `HitBlinkColor` for `HitDuration`. The player has these fields in `PlayerSpecs`, the enemy in `EnemySpecs`.
-- **CMB-61** The player is drawn as a filled circle of `ColliderRadius` in `Color`. `PlayerSpecs` has no `Width` or `Height`.
+- **CMB-60** There is no health. When a hurtbox's `Hit` fires, its entity shows the hit of ANM-74: a `Hit` clip, or a blink of `HitBlinkColor` for `HitDuration`. The player has these fields in `PlayerSpecs`, the enemy in `EnemySpecs`.
+- **CMB-61** Without a pose (ANM-71), the player is drawn as a filled circle of `ColliderRadius` in `Color`. `PlayerSpecs` has no `Width` or `Height`.
 - **CMB-62** The player hurtbox is a circle of `ColliderRadius`, side `Player`. It follows a change of `ColliderRadius` while the game runs.
 - **CMB-63** Traces, blinks and fades are visuals that do not affect Resolve.
 
@@ -201,9 +201,9 @@ Blade and Fire move like a jump: a model sets the movement axis and a start spee
   | Blade | `BladeTelegraphDuration`, `BladeTelegraphColor`, `BladeLength`, `BladeWidth`, `BladeAttackDuration`, `BladeAttackColor`, `BladeParriedDuration`, `BladeParriedColor` |
   | Fire | `FireTelegraphDuration`, `FireAimingDuration`, `FireTelegraphColor`, `FireDistance`, `FireWidth`, `FireTraceDuration`, `FireTraceColor`, `FireParriedDuration`, `FireParriedColor` |
 
-- **CMB-72** The enemy is drawn as a filled rectangle `Width × Height` in `EnemyBoard.Tint`, or in `Color` when there is no tint. Its hurtbox has the same rectangle, side `Enemy`. It follows a change of `Width` or `Height` while the game runs.
+- **CMB-72** Without a pose (ANM-71), the enemy is drawn as a filled rectangle `Width × Height` in the color of ANM-75. Its hurtbox has the same rectangle, side `Enemy`. It follows a change of `Width` or `Height` while the game runs.
 - **CMB-73** What the enemy does is its behaviour, a job given to `Spawn.Enemy` (LVL-11). Behaviours are designer content in `SolsDawn.Gameplay` and use the combat objects of CMB-01 to CMB-03 and `EnemyBoard.Tint`. The Blade and Fire fields of `EnemySpecs` are for them.
-- **CMB-76** A hit blink (CMB-60) shows over the tint.
+- **CMB-76** A hit blink (CMB-60) shows over the tint, on the shape body and on a sprite.
 
 ## Verification
 
@@ -215,4 +215,3 @@ Blade and Fire move like a jump: a model sets the movement axis and a start spee
 
 - A fast attack can pass over a thin parrybox between two frames. At 60 fps a 1-unit parrybox is skipped only above about 60 units/s.
 - Input buffering and attack cooldowns are in the backlog.
-- Visual lifetimes (traces, fades) do not follow job ownership; this is in the backlog.

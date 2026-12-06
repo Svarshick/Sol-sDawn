@@ -2,30 +2,41 @@ using Microsoft.Xna.Framework;
 
 namespace SolsDawn.Engine;
 
+internal enum ColliderKind
+{
+    Body,
+    Platform,
+    Hurtbox,
+    Parrybox,
+    Attack
+}
+
 internal static class Debug
 {
     public static class Collider
     {
-        public enum Category
+        public sealed class Style(Color color)
         {
-            Default,
-            Parry,
-            Attack
+            public bool Enabled = true;
+            public Color Color = color;
+            public float Thickness = 0.05f;
+            public float MinimalTime = 0.5f;
         }
 
-        public static bool DefaultEnabled = true;
-        public static Color DefaultColor = Color.LawnGreen;
-        public static float DefaultMinimalTime = 0.5f;
-        public static float DefaultThickness = 0.05f;
+        public static readonly Style Body = new(Color.LawnGreen);
+        public static readonly Style Platform = new(Color.LawnGreen);
+        public static readonly Style Hurtbox = new(Color.LawnGreen);
+        public static readonly Style Parrybox = new(Color.DodgerBlue);
+        public static readonly Style Attack = new(Color.Red);
 
-        public static bool ParryEnabled = true;
-        public static Color ParryColor = Color.DodgerBlue;
-        public static float ParryMinimalTime = 0.5f;
-        public static float ParryThickness = 0.05f;
-
-        public static bool AttackEnabled = true;
-        public static Color AttackColor = Color.Red;
-        public static float AttackMinimalTime = 0.5f;
-        public static float AttackThickness = 0.05f;
+        public static Style Of(ColliderKind kind) => kind switch
+        {
+            ColliderKind.Body => Body,
+            ColliderKind.Platform => Platform,
+            ColliderKind.Hurtbox => Hurtbox,
+            ColliderKind.Parrybox => Parrybox,
+            ColliderKind.Attack => Attack,
+            _ => throw Log.Physics.FatalException($"Unknown collider kind {kind}")
+        };
     }
 }

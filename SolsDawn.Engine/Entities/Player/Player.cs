@@ -4,18 +4,21 @@ using static SolsDawn.Engine.GameplayAPI;
 
 namespace SolsDawn.Engine;
 
-public class Player : Entity<PlayerBoard, PlayerAnimations>
+public class Player : Entity<PlayerBoard>
 {
     public readonly Hurtbox Hurtbox;
+    public readonly PlayerLook Look;
     internal readonly PlayerController Controller;
 
-    internal Player(GameObject go, PlayerBoard board, PlayerAnimations animation)
-        : base(go, null, board, animation, Shapes.Circle(board.Specs.GetActiveInstance().ColliderRadius), Layer.Player)
+    internal Player(GameObject go, PlayerBoard board, PlayerLook look)
+        : base(go, null, board, Shapes.Circle(board.Specs.GetActiveInstance().ColliderRadius), Layer.Player)
     {
+        Look = look;
         var hurtboxObject = CreateObject();
-        hurtboxObject.Transform.Parent = go.Transform;
+        hurtboxObject.Parent = go;
         Hurtbox = new Hurtbox(hurtboxObject, Shapes.Circle(board.Specs.GetActiveInstance().ColliderRadius), Side.Player);
-        Hurtbox.Hit.OnFire(() => Animator.Player.TryPlay(AnimationSet.Hit));
+        var body = new PlayerBody(this, look);
+        Hurtbox.Hit.OnFire(body.OnHit);
         Controller = new PlayerController(this);
     }
 

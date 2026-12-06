@@ -13,7 +13,6 @@ internal sealed class Game : Microsoft.Xna.Framework.Game
 
     public static CartesianCamera Camera { get; private set; }
     public static Painter Painter { get; private set; }
-    public static AnimationsPool AnimationsPool { get; private set; }
     public static Action? ImGuiDrawer { get; set; }
     
     private GraphicsDeviceManager _graphicsDeviceManager;
@@ -60,11 +59,10 @@ internal sealed class Game : Microsoft.Xna.Framework.Game
             
             _input = new Input();
             Painter = new Painter(GraphicsDevice);
-            AnimationsPool = new AnimationsPool();
             _imGuiRenderer = new(this);
             _imGuiRenderer.RebuildFontAtlas();
 
-            GameplayAPI.Init(this, Camera, Painter, _input, AnimationsPool);
+            GameplayAPI.Init(this, Camera, Painter, _input);
         }
     }
 
@@ -85,7 +83,6 @@ internal sealed class Game : Microsoft.Xna.Framework.Game
         }
 
         GameObjectPool.Update();
-        AnimationsPool.Update();
         
         base.Update(gameTime);
         LateUpdate();
@@ -113,7 +110,6 @@ internal sealed class Game : Microsoft.Xna.Framework.Game
     private void LateUpdate()
     {
         _input.LateUpdate();
-        AnimationsPool.LateUpdate();
 
         GameObjectPool.LateUpdate();
     }
@@ -122,15 +118,9 @@ internal sealed class Game : Microsoft.Xna.Framework.Game
     {
         _background.Draw(Camera);
 
-        AnimationsPool.Draw();
         GameObjectPool.Draw();
-
-        Painter.Begin(
-            view: Camera.CreateViewMatrix(),
-            rasterizerState: RasterizerState.CullClockwise
-        );
-        Painter.DoDraws();
-        Painter.End();
+        Physics.DrawOverlay(Painter);
+        Painter.DoDraws(Camera.CreateViewMatrix());
 
         if (ImGuiDrawer is not null || SaveSystem.ExitPromptOpen)
         {

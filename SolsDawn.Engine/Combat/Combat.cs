@@ -4,7 +4,6 @@ using Microsoft.Xna.Framework;
 using nkast.Aether.Physics2D.Collision.Shapes;
 using nkast.Aether.Physics2D.Collision;
 using Collider = SolsDawn.Engine.Collider;
-using DebugCategory = SolsDawn.Engine.Debug.Collider.Category;
 using static SolsDawn.Engine.GameplayAPI;
 
 namespace SolsDawn.Engine;
@@ -34,13 +33,11 @@ public sealed class Hurtbox : Component
     {
         Side = side;
         Hit = new EventStream(CurrentJob);
-        Collider = new Collider(go, shape, Layer.None, DebugCategory.Default);
+        Collider = new Collider(go, shape, Layer.None, ColliderKind.Hurtbox);
         CombatSystem.Add(this);
     }
 
     public override void OnDestroyImmediate() => Hit.Cancel();
-
-    public override void OnDestroyDelayed() => Transform.Parent = null;
 }
 
 public sealed class Parrybox : Component
@@ -56,13 +53,11 @@ public sealed class Parrybox : Component
         Side = side;
         Accepts = accepts;
         Parried = new Event(CurrentJob);
-        Collider = new Collider(go, shape, Layer.None, DebugCategory.Parry);
+        Collider = new Collider(go, shape, Layer.None, ColliderKind.Parrybox);
         CombatSystem.Add(this);
     }
 
     public override void OnDestroyImmediate() => Parried.Cancel();
-
-    public override void OnDestroyDelayed() => Transform.Parent = null;
 }
 
 public sealed class Attack : Component
@@ -86,7 +81,7 @@ public sealed class Attack : Component
         Hit = new EventStream(CurrentJob);
         Parried = new Event(CurrentJob);
         Resolved = new Event(CurrentJob);
-        Collider = new Collider(go, shape, Layer.None, DebugCategory.Attack);
+        Collider = new Collider(go, shape, Layer.None, ColliderKind.Attack);
         CombatSystem.Add(this);
     }
 
@@ -96,8 +91,6 @@ public sealed class Attack : Component
         Parried.Cancel();
         Resolved.Cancel();
     }
-
-    public override void OnDestroyDelayed() => Transform.Parent = null;
 }
 
 internal static class CombatSystem

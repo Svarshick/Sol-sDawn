@@ -15,11 +15,11 @@ internal static class LevelRunner
 {
     private static JobMethod? _requested;
     private static JobMethod? _currentMethod;
-    private static Job? _current;
     private static CategorySlot<CameraSpecs> _camera = null!;
 
     public static IReadOnlyList<LevelInfo> Levels { get; private set; } = [];
     public static string? CurrentName { get; private set; }
+    public static Job? LevelJob { get; set; }
     public static CategorySlot<CameraSpecs> Camera => _camera;
 
     public static async Job Run(JobMethod start, CategorySlot<CameraSpecs> camera)
@@ -64,11 +64,11 @@ internal static class LevelRunner
             if (_requested is { } next)
             {
                 _requested = null;
-                _current?.Kill();
+                LevelJob?.Kill();
                 _currentMethod = next;
                 CurrentName = next.Method.Name;
                 Log.Logic.Info($"Level {CurrentName} started");
-                _current = next();
+                LevelJob = next();
             }
 
             await NextFrame();

@@ -4,9 +4,7 @@ paths:
   - "SolsDawn.Engine/Entities/Player/PlayerStates.cs"
   - "SolsDawn.Engine/Entities/Player/PlayerController.cs"
   - "SolsDawn.Engine/Entities/Player/Player.cs"
-  - "SolsDawn.Engine/Entities/Player/PlayerAnimations.cs"
   - "SolsDawn.Engine/Entities/Enemy/Enemy.cs"
-  - "SolsDawn.Engine/Entities/Enemy/EnemyAnimations.cs"
   - "SolsDawn.Engine/Levels/LevelRunner.cs"
   - "SolsDawn.Engine/Physics/Physics.cs"
 ---

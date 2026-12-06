@@ -19,7 +19,7 @@ Requirements are `API-nn`.
 - **API-01** The public types and members of `SolsDawn.Engine` are exactly the designer API. Everything else in Engine is `internal`.
 - **API-02** `SolsDawn.Tests` and the platform assemblies see Engine internals through `InternalsVisibleTo`. `SolsDawn.DesktopGL` builds the assembly `SolsDawn`.
 - **API-03** Every entry point of the designer API is in `GameplayAPI.cs`. Public types elsewhere in Engine are reached through it, or are types designer code implements, derives from or uses as attributes: model interfaces, model and category attributes, inspector attributes, `[Level]`, `CategorySlot<T>` and the specs records.
-- **API-04** Constructors of public Engine types are internal. Designer code creates combat objects with `CreateAttack` and `CreateParrybox`, entities with `Spawn`, animations with `Animations`, events with `Event` and `Timer`. Exceptions, because the language or reflection needs them public: `CategorySlot<T>`, specs and board records, primary constructors of animation sets, awaiters and `JobAsyncMethodBuilder.Create`.
+- **API-04** Constructors of public Engine types are internal. Designer code creates combat objects with `CreateAttack` and `CreateParrybox`, entities with `Spawn`, visuals with `Visuals`, traces with `Traces`, events with `Event` and `Timer`. Exceptions, because the language or reflection needs them public: `CategorySlot<T>`, specs and board records, the declared types `Clip`, `PlayerLook` and `EnemyLook` (ANM-20, ANM-70), awaiters and `JobAsyncMethodBuilder.Create`.
 - **API-05** Members of public types that only Engine uses are internal, unless the inspector or the save system reads them by reflection: those stay public, and so do the types they need.
 
 ## Functions

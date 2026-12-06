@@ -39,7 +39,7 @@ public static class EnemyBehaviours
 
         enemy.Board.Tint = null;
         var attack = CreateAttack(CreateObject(bladeCenter, aim.Angle()), bladeShape, Side.Player, ParryKind.None);
-        Animations.LineTrace(position, position + aim * s.BladeLength, s.BladeWidth, s.BladeAttackDuration, s.BladeAttackColor);
+        Traces.Line(position, position + aim * s.BladeLength, s.BladeWidth, s.BladeAttackDuration, s.BladeAttackColor, Layers.EnemyAttack);
         await Timer(s.BladeAttackDuration);
         attack.Destroy();
     }
@@ -69,7 +69,7 @@ public static class EnemyBehaviours
         if (parried)
         {
             var target = parriedBy?.ParryPoint ?? (position + (G.Player?.Transform.Position ?? position)) / 2;
-            Animations.LineTrace(position, target, s.FireWidth, s.FireTraceDuration, s.FireTraceColor);
+            Traces.Line(position, target, s.FireWidth, s.FireTraceDuration, s.FireTraceColor, Layers.EnemyAttack);
             enemy.Board.Tint = s.FireParriedColor;
             await Timer(s.FireParriedDuration);
             enemy.Board.Tint = null;
@@ -83,7 +83,7 @@ public static class EnemyBehaviours
             Side.Player,
             ParryKind.None);
         await attack.Resolved;
-        Animations.LineTrace(position, position + aim * s.FireDistance, s.FireWidth, s.FireTraceDuration, s.FireTraceColor);
+        Traces.Line(position, position + aim * s.FireDistance, s.FireWidth, s.FireTraceDuration, s.FireTraceColor, Layers.EnemyAttack);
         attack.Destroy();
     }
 }

@@ -32,7 +32,7 @@ public abstract class Entity : Component
         : base(go, true)
     {
         RootJob = rootJob;
-        Collider = new(go, shape, layer);
+        Collider = new(go, shape, layer, ColliderKind.Body);
     }
     
     public void Enter(State state)
@@ -74,23 +74,19 @@ public abstract class Entity : Component
     public override void OnDestroyImmediate() => StateJob?.Kill();
 }
 
-public abstract class Entity<TBoard, TAnimation> : Entity 
+public abstract class Entity<TBoard> : Entity 
     where TBoard : class
-    where TAnimation : AnimationSet
 { 
-    internal readonly Animator<TAnimation> Animator;
     public readonly TBoard Board;
 
     public Entity(
         GameObject go, 
         Job? job,
         TBoard board, 
-        TAnimation animationPlayer, 
         Shape shape,
         Category layer) 
         : base(go, job, shape, layer)
     {
         Board = board;
-        Animator = new Animator<TAnimation>(go, animationPlayer);
     }
 }

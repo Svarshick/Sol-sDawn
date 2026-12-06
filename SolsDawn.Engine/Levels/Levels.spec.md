@@ -35,15 +35,15 @@ Requirements are `LVL-nn`.
 ## Levels
 
 - **LVL-05** One level runs at a time, inside the level host, so every level keeps position 3 of LVL-04.
-- **LVL-06** Everything a level job creates, directly or through Spawn, is a resource of that job. When the level job ends or is killed, it is destroyed. A level that should keep running must not return.
+- **LVL-06** Everything a level job creates, directly or through Spawn, is a resource of that job. Traces are resources of the level job whatever job creates them (ANM-50). When the level job ends or is killed, it is destroyed. A level that should keep running must not return.
 - **LVL-07** The debug window lists every level and has a Restart button. Choosing a level or Restart takes effect at the next update of the level host: the current level job is killed and the chosen level starts.
 
 ## Spawn
 
 - **LVL-08** Spawn functions create objects in the current job, so they must be called from a level job or one of its subjobs.
 - **LVL-09** `Spawn.Platform(position, width, rotation = 0)` creates a platform.
-- **LVL-10** `Spawn.Player(position, specs)` creates the player with a `PlayerSpecs` slot, creates its `PlayerController` and sets `G.Player`. Calling it while `G.Player` is alive is a fatal error that names the current level. When the player is destroyed, `G.Player` becomes null.
-- **LVL-11** `Spawn.Enemy(position, specs, behaviour)` creates an enemy with an `EnemySpecs` slot and starts `behaviour(enemy)` as a subjob of the current job. It may be called any number of times. When the enemy is destroyed, its behaviour job is killed.
+- **LVL-10** `Spawn.Player(position, specs, look)` creates the player with a `PlayerSpecs` slot and a `PlayerLook` (ANM-70), creates its `PlayerController` and sets `G.Player`. Calling it while `G.Player` is alive is a fatal error that names the current level. When the player is destroyed, `G.Player` becomes null.
+- **LVL-11** `Spawn.Enemy(position, specs, look, behaviour)` creates an enemy with an `EnemySpecs` slot and an `EnemyLook` (ANM-70), and starts `behaviour(enemy)` as a subjob of the current job. It may be called any number of times. When the enemy is destroyed, its behaviour job is killed.
 
 ## Entities
 
@@ -55,4 +55,4 @@ Requirements are `LVL-nn`.
 
 ## Known limits
 
-- `Effects` and visuals in the animations pool are not owned by the level job, so they outlive a level switch. Both are in the backlog.
+- `Effects` is not owned by the level job, so it outlives a level switch. This is in the backlog.

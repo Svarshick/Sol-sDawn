@@ -17,6 +17,6 @@ public class Platform : Component
         if (width <= 0)
             Log.Logic.Fatal("Width must be greater than zero");
         Edge = Shapes.EdgeShape(width);
-        Collider = new(go, Edge, Layer.Wall);
+        Collider = new(go, Edge, Layer.Wall, ColliderKind.Platform);
     }
 }

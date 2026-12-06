@@ -37,7 +37,7 @@ public class Transform2
     public Transform2? Parent
     {
         get => _parent;
-        set
+        internal set
         {
             if (_parent == value) return;
             _parent?._children.Remove(this);

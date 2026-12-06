@@ -9,7 +9,7 @@ namespace SolsDawn.Engine;
 internal static class WorldEditor
 {
     private const int Segments = 48;
-    private const float Layer = 100f;
+    private const float Layer = Painter.DebugLayer + 1;
     private const float Thickness = 0.05f;
     private const float CenterRadius = 0.15f;
 

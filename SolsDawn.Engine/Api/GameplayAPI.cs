@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Path = System.IO.Path;
 using System.Runtime.CompilerServices;
 using ImGuiNET;
+using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework;
 using nkast.Aether.Physics2D.Collision.Shapes;
 using nkast.Aether.Physics2D.Common;
@@ -16,14 +17,12 @@ public static class GameplayAPI
         Game game,
         CartesianCamera camera,
         Painter painter,
-        Input input,
-        AnimationsPool animationsPool)
+        Input input)
     {
         Game = game;
         Camera = camera;
         Painter = painter;
         Input = input;
-        AnimationsPool = animationsPool;
     }
 
     #region Private
@@ -34,6 +33,7 @@ public static class GameplayAPI
         go.Transform.Position = position;
         go.Transform.Rotation = rotation;
         job.TrackResource(go);
+        TraceOwner.Register(go, job);
         return go;
     }
 
@@ -45,7 +45,7 @@ public static class GameplayAPI
     internal static CartesianCamera Camera { get; private set; }
     internal static Painter Painter { get; private set; }
     internal static Input Input { get; private set; }
-    internal static AnimationsPool AnimationsPool { get; private set; }
+    internal static ContentManager Content => Game.Content;
 
     internal static Action? ImGuiDrawer
     {
@@ -240,21 +240,21 @@ public static class GameplayAPI
         public static Platform Platform(Vector2 position, float width, float rotation = 0) =>
             new(CreateObject(position, rotation), width);
 
-        public static Player Player(Vector2 position, CategorySlot<PlayerSpecs> specs)
+        public static Player Player(Vector2 position, CategorySlot<PlayerSpecs> specs, PlayerLook look)
         {
             if (G.Player is { IsDestroyed: false })
                 Log.Logic.Fatal($"Level {LevelRunner.CurrentName} spawned a second player.");
 
             var board = new PlayerBoard { Specs = specs };
-            var player = new Player(CreateObject(position), board, new PlayerAnimations(board));
+            var player = new Player(CreateObject(position), board, look);
             G.Player = player;
             return player;
         }
 
-        public static Enemy Enemy(Vector2 position, CategorySlot<EnemySpecs> specs, Func<Enemy, Job> behaviour)
+        public static Enemy Enemy(Vector2 position, CategorySlot<EnemySpecs> specs, EnemyLook look, Func<Enemy, Job> behaviour)
         {
             var board = new EnemyBoard { Specs = specs };
-            var enemy = new Enemy(CreateObject(position), board, new EnemyAnimations(board));
+            var enemy = new Enemy(CreateObject(position), board, look);
             enemy.Behaviour = behaviour(enemy);
             return enemy;
         }
@@ -272,42 +272,34 @@ public static class GameplayAPI
 
     #endregion
 
-    #region Animations
+    #region Visuals
 
-    public static class Animations
+    public static class Visuals
     {
-        public static LineTraceAnimation LineTrace(
-            Vector2 point1,
-            Vector2 point2,
-            float thickness,
-            float duration,
-            Color startColor,
-            float layerDepth = 0)
+        public static ShapeVisual Shape(GameObject go, Shape shape, Color color, float layer, float thickness = 0) =>
+            new(go, shape, color, layer, thickness);
+
+        public static Sprite Sprite(GameObject go, Clip clip, float layer) => new(go, clip, layer);
+    }
+
+    public static class Traces
+    {
+        public static void Line(Vector2 from, Vector2 to, float width, float duration, Color color, float layer)
         {
-            var trace = new LineTraceAnimation(
-                point1,
-                point2,
-                thickness,
-                duration,
-                startColor,
-                layerDepth);
-            AnimationsPool.Add(trace);
-            return trace;
+            var d = to - from;
+            if (d == Vector2.Zero)
+                return;
+            if (TraceOwner.Create((from + to) / 2, d.Angle(), duration) is { } go)
+                new ShapeVisual(go, Shapes.Rectangle(d.Length(), width), color, layer, 0);
         }
 
-        public static CircleIdleAnimation CircleIdle(
-            Vector2 position,
-            float radius,
-            Color color,
-            float layerDepth = 0)
+        public static void Shape(Shape shape, Vector2 position, float rotation, float duration, Color color, float layer, float thickness = 0)
         {
-            var job = CurrentJob;
-            var animation = new CircleIdleAnimation(radius, color, layerDepth);
-            animation.Transform.Position = position;
-            AnimationsPool.Add(animation);
-            job.TrackResource(animation);
-            return animation;
+            if (TraceOwner.Create(position, rotation, duration) is { } go)
+                new ShapeVisual(go, shape, color, layer, thickness);
         }
+
+        public static void Fade(GameObject go, float duration) => TraceOwner.Hand(go, duration);
     }
 
     #endregion
