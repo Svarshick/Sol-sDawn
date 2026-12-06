@@ -19,8 +19,10 @@ public sealed class CameraTests : IDisposable
 
     private static T Axis<T>(T axis) where T : CameraAxis
     {
-        axis.FinishMargin = 10;
         CategorySystem.Bind(axis);
+        var finish = MovementTests.Put<MarginAds, MarginAds>(axis.Finish, m => m.PeakMargin = 10);
+        MovementTests.Put<ToEcho, IAdsrModel>(finish.Attack);
+        MovementTests.Put<ToEcho, IAdsrModel>(finish.Decay);
         var adsr = MovementTests.Put<MarginAdsr, MarginAdsr>(axis.Movement, m =>
         {
             m.ControlledMargin = 20;
@@ -42,7 +44,7 @@ public sealed class CameraTests : IDisposable
     private static AdsrPhase Phase(CameraAxisState state) => (AdsrPhase)state.Memory.Phase;
 
     [Fact]
-    public void CAM20_FollowMovesByTheAdsrMarginAndFinishesByFinishMargin()
+    public void CAM20_FollowMovesByTheAdsrMarginAndFinishesByTheFinishAds()
     {
         var follow = Axis(new Follow());
         var state = new CameraAxisState();
@@ -67,6 +69,27 @@ public sealed class CameraTests : IDisposable
         c = Step(follow, ref state, c, ref p, 0f);
         Assert.Equal(AdsrPhase.Idle, Phase(state));
         Assert.Equal(1.459478f, c, 3);
+    }
+
+    [Fact]
+    public void CAM21_FinishAttacksFromZeroAndResetsOutsideIdle()
+    {
+        var follow = Axis(new Follow());
+        MovementTests.Put<TestAttack, IAdsrModel>(follow.Finish.GetActiveInstance().Attack, m => m.Acceleration = 60f);
+        var state = new CameraAxisState();
+        var p = 0f;
+
+        Step(follow, ref state, 0f, ref p, 0f);
+        Assert.Equal(AdsrPhase.Idle, Phase(state));
+        Assert.Equal(6f, state.Applied, 3);
+
+        Step(follow, ref state, 0f, ref p, 0f);
+        Assert.Equal(10f, state.Applied, 3);
+
+        Step(follow, ref state, 0f, ref p, 10f);
+        Assert.Equal(AdsrPhase.Attack, Phase(state));
+        Assert.Equal(0f, state.Finish);
+        Assert.Equal(AdsrPhase.Idle, (AdsrPhase)state.FinishMemory.Phase);
     }
 
     [Fact]

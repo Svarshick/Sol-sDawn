@@ -41,6 +41,18 @@ internal class CameraMovementModelAttribute : ModelAttribute
     public override string GetTagsDescription() => "Camera movement";
 }
 
+internal class CameraFinishCategoryAttribute : CategoryAttribute
+{
+    public override string GetTagsDescription() => "Camera finish";
+}
+
+internal class CameraFinishModelAttribute : ModelAttribute
+{
+    public override bool Satisfies(CategoryAttribute slot) => slot is CameraFinishCategoryAttribute;
+
+    public override string GetTagsDescription() => "Camera finish";
+}
+
 internal class FocusPointsCategoryAttribute : CategoryAttribute
 {
     public override string GetTagsDescription() => "Focus points";
@@ -138,9 +150,38 @@ public class MarginAdsr : IConstrainedModel
     }
 }
 
+[CameraFinishModel]
+public class MarginAds
+{
+    [Inspect(1f, 0f, 1000f)]
+    public int PeakMargin = 5;
+
+    [AdsrCategory(AllowedAdsrState.Attack)]
+    public CategorySlot<IAdsrModel> Attack = new();
+
+    [AdsrCategory(AllowedAdsrState.Decay)]
+    public CategorySlot<IAdsrModel> Decay = new();
+
+    internal float Calculate(float margin, float dt, ref MovementMemory memory)
+    {
+        var p = PeakMargin;
+        var speed = AdsrMath.Normalize(margin, p);
+        var phase = AdsrMath.Select((AdsrPhase)memory.Phase, speed, 1, 1, p, p);
+        var e = AdsrMath.Enter(ref memory, phase, speed);
+        memory.Phase = (int)phase;
+        return phase switch
+        {
+            AdsrPhase.Attack => Attack.GetActiveInstance().Calculate(dt, speed, e, 0f, p),
+            AdsrPhase.Decay => Decay.GetActiveInstance().Calculate(dt, speed, e, p, p),
+            _ => speed
+        };
+    }
+}
+
 public abstract class CameraAxis
 {
-    [Inspect(1f, 0f, 1000f)] public int FinishMargin = 5;
+    [CameraFinishCategory]
+    public CategorySlot<MarginAds> Finish = new();
 
     [CameraMovementCategory]
     public CategorySlot<MarginAdsr> Movement = new();
@@ -160,6 +201,8 @@ internal struct CameraAxisState
 {
     public float Margin;
     public MovementMemory Memory;
+    public float Finish;
+    public MovementMemory FinishMemory;
     public int Heading;
     public int Still;
     public float Applied;
@@ -269,11 +312,14 @@ internal static class CameraController
         s.Margin = model.Movement.GetActiveInstance().Calculate(s.Margin, input, dt, ref s.Memory);
         if ((AdsrPhase)s.Memory.Phase == AdsrPhase.Idle)
         {
-            s.Applied = model.FinishMargin;
+            s.Finish = model.Finish.GetActiveInstance().Calculate(s.Finish, dt, ref s.FinishMemory);
+            s.Applied = s.Finish;
             s.Target = p;
         }
         else
         {
+            s.Finish = 0f;
+            s.FinishMemory = default;
             s.Applied = Math.Abs(s.Margin);
             s.Target = model is Forward forward ? p + input * forward.Delta / 100f * extent : p;
         }

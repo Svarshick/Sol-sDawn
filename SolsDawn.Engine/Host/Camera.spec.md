@@ -27,22 +27,23 @@ Requirements are `CAM-nn`.
 ## Models
 
 - **CAM-01** `CameraSpecs` is a model type with the `Camera` category. It has `Debug`, shown first, `Zoom`, from 0.1 to 2, and the containers `Active` and `Focus`. `Active` has two slots of category `Camera axis`: `X` and `Y`.
-- **CAM-02** `Follow` and `Forward` are the camera axis model types. `Follow` is `[Default]`. Both have the integer `FinishMargin`, from 0 to 1000, and a slot `Movement` of category `Camera movement`. `Forward` also has the integer `Delta`, from 0 to 50.
+- **CAM-02** `Follow` and `Forward` are the camera axis model types. `Follow` is `[Default]`. Both have a slot `Finish` of category `Camera finish` and a slot `Movement` of category `Camera movement`. `Forward` also has the integer `Delta`, from 0 to 50.
 - **CAM-03** `Focus` has the integers `XMargin` and `YMargin`, from 0 to 1000, a slot `Set` of category `Focus points`, and a container `Template` of type `FocusPointTemplate`. `FocusPointSet` is the only model type of that category.
 - **CAM-04** `FocusPointSet` has a data field `Points` (CFG-07), a list of `FocusPoint`. `FocusPointTemplate` has `RadiusX` and `RadiusY`, from 0.1 to 100, the integer `Priority`, from 0 to 100, and `Enabled`. `FocusPoint` is a `FocusPointTemplate` with a `Position`.
 - **CAM-05** Camera models hold only configuration. The state of each axis is kept by the camera, is never saved and is reset by CAM-11.
 - **CAM-06** The camera reads `CameraSpecs` and the axis slots' active models on every update, so an edit or a swap takes effect at once (CFG-67).
 - **CAM-07** `MarginAdsr` is the only model type of category `Camera movement`. It has the integers `ControlledMargin` and `PeakMargin`, from 0 to 1000, and the slots of `Adsr`: `Attack`, `Decay`, `Release` and `Turn` (MOV-30). It runs MOV-33 to MOV-39 with `C = ControlledMargin` and `P = PeakMargin`, where speed is a margin. `PeakMargin >= ControlledMargin` is kept as MOV-31 keeps `P >= C`.
+- **CAM-08** `MarginAds` is the only model type of category `Camera finish`. It has the integer `PeakMargin`, from 0 to 1000, and the slots `Attack` and `Decay` of `Ads`. It runs MOV-51 with `P = PeakMargin` and `inputDir = 1`, where speed is a margin. The margin it gets is never negative, so no turn runs and it has no `Turn` slot.
 
 ## Startup and frame
 
 - **CAM-10** `RunLevels(start, camera)` takes the `CameraSpecs` slot. The camera updates in the after phase, after `CombatSystem.Resolve` (LVL-04).
-- **CAM-11** When `G.Player` is alive and is not the player of the previous update, as after a spawn or a level restart, the camera moves to the player and each axis gets zero margin, zero memory, zero heading and zero still frames. While there is no player, the camera does not move.
+- **CAM-11** When `G.Player` is alive and is not the player of the previous update, as after a spawn or a level restart, the camera moves to the player and each axis gets zero margins, zero memories, zero heading and zero still frames. While there is no player, the camera does not move.
 
 ## Axis
 
 - **CAM-20** Each update of an axis first counts `Δp` into the heading and the still frames, then runs `Movement` (CAM-07) as `Calculate(margin, i, dt, ref memory)`, where `margin` is the signed margin the axis kept from its previous update, and keeps the result. Then it moves (CAM-21, CAM-22).
-- **CAM-21** While the memory's phase is Idle, the axis finishes: it moves toward `p` with `FinishMargin`. Otherwise it moves with the absolute value of the margin toward:
+- **CAM-21** While the memory's phase is Idle, the axis finishes: it runs `Finish` (CAM-08) as `Calculate(finish, dt, ref finishMemory)`, where `finish` is the finish margin the axis kept from its previous update, keeps the result and moves toward `p` with it. Otherwise the finish margin and the finish memory become zero, so every finish starts from 0 in A, and the axis moves with the absolute value of the margin toward:
 
   | Model | Target |
   |---|---|
