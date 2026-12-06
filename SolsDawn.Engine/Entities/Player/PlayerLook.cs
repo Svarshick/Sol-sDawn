@@ -54,8 +54,17 @@ internal sealed class PlayerBody : Component
 
         var platform = board.CurrentPlatform;
         _body.Object.Transform.Rotation = platform?.Transform.WorldRotation ?? 0;
-        var x = platform is not null ? PlatformWatch.Tangent(platform) : Vector2.UnitX;
-        var facing = Vector2.Dot(board.Velocity, x);
+        Sign facing = 0;
+        if (_player.State is BladeState or FireState)
+        {
+            if (restart)
+            {
+                var x = platform is not null ? PlatformWatch.Tangent(platform) : Vector2.UnitX;
+                facing = Vector2.Dot(board.AttackPointer - _player.Transform.Position, x);
+            }
+        }
+        else
+            facing = board.Move;
         if (facing != 0)
             _left = facing < 0;
         if (_body.Sprite is not null)
