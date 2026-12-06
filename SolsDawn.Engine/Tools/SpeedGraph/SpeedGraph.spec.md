@@ -30,7 +30,7 @@ Requirements are `SPG-nn`.
 - **SPG-03** Recording runs from game start, whether the window is open or not.
 - **SPG-04** Stop pauses the recording: frames while it is stopped add no samples and no gaps. Resume continues it.
 - **SPG-05** Clear removes every sample. Frame numbers start again from 0.
-- **SPG-06** A sample keeps both X and Y and its whole frame info. The series, the value mode and the Show settings only change the drawing.
+- **SPG-06** A sample keeps both X and Y and its whole frame info. The series, the value mode and the view settings only change the drawing.
 - **SPG-07** Switching or restarting a level does not touch the recording. Frames without a player are gaps (SPG-01).
 - **SPG-08** The frame info of a sample:
 
@@ -41,7 +41,7 @@ Requirements are `SPG-nn`.
   | Player | Input | `PlayerBoard.Move` (MOV-13), and whether Jump, Blade and Fire are pressed. |
   | Camera | Margin | The signed margin of each camera axis (CAM-23). |
   | Camera | Offset | `c − t` of each camera axis and the extent `E` of that axis (CAM-23). |
-  | Camera | XPhase, YPhase | The phase of each camera axis with its direction (CAM-23). |
+  | Camera | Phase | The phase of each camera axis, X and Y, with its direction (CAM-23). |
   | Camera | Focus | The index in `Points` of the focus point the camera focuses on (CAM-31), or none. |
 
 ## Graphs
@@ -96,7 +96,7 @@ Requirements are `SPG-nn`.
 - **SPG-62** Major lines are brighter and labelled with their time in seconds. They are at multiples of the major step: the smallest value of the step list that is a multiple of the frame step and whose lines are at least 60 px apart.
 - **SPG-63** Horizontal grid lines are at multiples of the smallest value step of the form 1, 2 or 5 times a power of 10 whose lines are at least 24 px apart. Each is labelled with its value.
 - **SPG-64** Samples are joined by a line, and a gap breaks it. When frames are at least 6 px apart, each sample is also drawn as a dot.
-- **SPG-65** Hovering the graph area or the state strip draws a cursor line at the nearest frame, and a tooltip shows its frame and time, then `gap`, or the lines the Show settings enable, indented under their group:
+- **SPG-65** Hovering the graph area or the state strip draws a cursor line at the nearest frame, and a tooltip shows its frame and time, then `gap`, or the lines the view settings enable, indented under their group:
 
   ```
   Frame 120
@@ -104,22 +104,25 @@ Requirements are `SPG-nn`.
   Player:
     Speed X 3.000  Y 0.000  |v| 3.000
     State FallState
-    Phase Horizontal A dir 1, Vertical S dir 1
+    Phase X A dir 1
+          Y S dir 1
     Input Move -1 Jump
   Camera:
     Margin X -15  Y 0  |m| 15
-    Offset X -1.20u -3%  Y 0.50u 2%
-    XPhase S dir -1
-    YPhase I dir 0
+    Offset X -1.20u -3%
+           Y 0.50u 2%
+    Phase X S dir -1
+          Y I dir 0
     Focus none
   ```
 
   - Speed is X, Y and `|v|` of the velocity.
-  - A phase is written I, A, D, S, R, TD, TR or TA, then `dir` and its direction. Phase shows `none` when both movement phases are none, one phase when only `MovePhase` is set, and `Horizontal` and `Vertical` when `VerticalPhase` is set.
+  - A phase is written I, A, D, S, R, TD, TR or TA, then `dir` and its direction. Phase shows `none` when both movement phases are none, one phase when only `MovePhase` is set, and `MovePhase` as X and `VerticalPhase` as Y on two lines when `VerticalPhase` is set.
   - Input lists `Move` with its sign when it is not 0, then `Jump`, `Blade` and `Fire` when pressed, or `none`.
-  - Offset shows each axis in world units and in percent of `E`.
+  - Offset shows each axis in world units and in percent of `E`, one line per axis. The camera Phase shows one line per axis.
+  - A second line of a field is aligned under the value of its first line, without the field name.
   - A sample without frame info shows `no info` in place of the fields of SPG-08, and no Camera group. A group whose lines are all disabled is not shown.
-- **SPG-66** A Show button opens the Show settings: a checkbox for Speed, for each field of SPG-08, and for the state strip. All are checked at start. They are shared by Live and View and are not saved.
+- **SPG-66** A View button opens the view settings: a checkbox for Speed, for each field of SPG-08, and for the state strip. All are checked at start. They are shared by the Live and View modes and are not saved.
 - **SPG-67** The state strip is a band between the graph area and the time labels. Each frame is drawn in the color of its state; frames that are gaps or have no frame info are left empty. One state name always gets the same color. When a pixel column covers several frames, it shows the state of the first of them.
 
 ## Verification

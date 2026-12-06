@@ -35,14 +35,13 @@ internal static class SpeedGraphWindow
         Input = 1 << 3,
         Margin = 1 << 4,
         Offset = 1 << 5,
-        XPhase = 1 << 6,
-        YPhase = 1 << 7,
-        Focus = 1 << 8,
-        StateStrip = 1 << 9
+        CameraPhase = 1 << 6,
+        Focus = 1 << 7,
+        StateStrip = 1 << 8
     }
 
     private static readonly Show[] PlayerLines = [Show.Speed, Show.State, Show.Phase, Show.Input];
-    private static readonly Show[] CameraLines = [Show.Margin, Show.Offset, Show.XPhase, Show.YPhase, Show.Focus];
+    private static readonly Show[] CameraLines = [Show.Margin, Show.Offset, Show.CameraPhase, Show.Focus];
 
     private const float ToggleWidth = 60f;
     private const float LabelWidth = 52f;
@@ -289,9 +288,9 @@ internal static class SpeedGraphWindow
             _series = Series.Margin;
 
         ImGui.SameLine();
-        if (ImGui.Button("Show"))
-            ImGui.OpenPopup("##Show");
-        if (!ImGui.BeginPopup("##Show"))
+        if (ImGui.Button("View"))
+            ImGui.OpenPopup("##View");
+        if (!ImGui.BeginPopup("##View"))
             return;
 
         ImGui.TextDisabled("Player");
@@ -299,7 +298,7 @@ internal static class SpeedGraphWindow
             ImGui.CheckboxFlags(flag.ToString(), ref _show, (int)flag);
         ImGui.TextDisabled("Camera");
         foreach (var flag in CameraLines)
-            ImGui.CheckboxFlags(flag.ToString(), ref _show, (int)flag);
+            ImGui.CheckboxFlags(flag == Show.CameraPhase ? "Phase##Camera" : flag.ToString(), ref _show, (int)flag);
         ImGui.Separator();
         ImGui.CheckboxFlags("State strip", ref _show, (int)Show.StateStrip);
         ImGui.EndPopup();
@@ -607,11 +606,9 @@ internal static class SpeedGraphWindow
         if (IsShown(Show.Margin))
             text.Append($"\n  Margin X {i.MarginX:0.##}  Y {i.MarginY:0.##}  |m| {i.Margin.Length():0.##}");
         if (IsShown(Show.Offset))
-            text.Append($"\n  Offset X {i.OffsetX:F2}u {Percent(i.OffsetX, i.ExtentX)}  Y {i.OffsetY:F2}u {Percent(i.OffsetY, i.ExtentY)}");
-        if (IsShown(Show.XPhase))
-            text.Append($"\n  XPhase {Phase(i.CameraX)}");
-        if (IsShown(Show.YPhase))
-            text.Append($"\n  YPhase {Phase(i.CameraY)}");
+            text.Append($"\n  Offset X {i.OffsetX:F2}u {Percent(i.OffsetX, i.ExtentX)}\n         Y {i.OffsetY:F2}u {Percent(i.OffsetY, i.ExtentY)}");
+        if (IsShown(Show.CameraPhase))
+            text.Append($"\n  Phase X {Phase(i.CameraX)}\n        Y {Phase(i.CameraY)}");
         if (IsShown(Show.Focus))
             text.Append($"\n  Focus {(i.Focus is { } focus ? $"#{focus}" : "none")}");
         return text.ToString();
@@ -619,7 +616,7 @@ internal static class SpeedGraphWindow
 
     internal static string PlayerPhase(FrameInfo info) => (info.MovePhase, info.VerticalPhase) switch
     {
-        (_, { } vertical) => $"Horizontal {Phase(info.MovePhase)}, Vertical {Phase(vertical)}",
+        (_, { } vertical) => $"X {Phase(info.MovePhase)}\n        Y {Phase(vertical)}",
         ({ } move, null) => Phase(move),
         _ => "none"
     };

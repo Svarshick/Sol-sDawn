@@ -339,7 +339,7 @@ public sealed class SpeedGraphTests : IDisposable
 
         Assert.Equal("none", SpeedGraphWindow.PlayerPhase(none));
         Assert.Equal("TR dir -1", SpeedGraphWindow.PlayerPhase(run));
-        Assert.Equal("Horizontal I dir 0, Vertical S dir 1", SpeedGraphWindow.PlayerPhase(fall));
+        Assert.Equal("X I dir 0\n        Y S dir 1", SpeedGraphWindow.PlayerPhase(fall));
         Assert.Equal("none", SpeedGraphWindow.InputText(none));
         Assert.Equal("Move 1 Blade", SpeedGraphWindow.InputText(run));
         Assert.Equal("Move -1 Jump Fire", SpeedGraphWindow.InputText(fall));
