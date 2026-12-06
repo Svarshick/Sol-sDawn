@@ -1,0 +1,27 @@
+{
+  "Guid": "60ede0491f184766afc9361e75a3c308",
+  "Name": "GameConfig_Camera_Y_Movement",
+  "ModelType": "SolsDawn.Engine.MarginAdsr",
+  "CategoryTags": "Camera movement",
+  "LastUpdatedTicks": 639321458548408476,
+  "RawData": {
+    "ControlledMargin": 406,
+    "PeakMargin": 406,
+    "Attack": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    },
+    "Decay": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    },
+    "Release": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    },
+    "Turn": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "Guid": "afed0767558947928bdbe72be2f59f54",
+  "Name": "FollowCamera",
+  "ModelType": "SolsDawn.Engine.CameraSpecs",
+  "CategoryTags": "Camera",
+  "LastUpdatedTicks": 639321466741593288,
+  "RawData": {
+    "Debug": true,
+    "Zoom": 0.8,
+    "Active": {
+      "X": {
+        "ModelGuid": "66d26f2c6e2344ff8f15378250867a6f",
+        "HistoryGuids": [
+          "6cb9bd73abc44122b8ed5220c6c3690b",
+          "66d26f2c6e2344ff8f15378250867a6f"
+        ]
+      },
+      "Y": {
+        "ModelGuid": "66d26f2c6e2344ff8f15378250867a6f",
+        "HistoryGuids": [
+          "6050f8481d724f638054d51cff369c45",
+          "a75b50865a274cf5a0ee312f1dadaf45",
+          "66d26f2c6e2344ff8f15378250867a6f"
+        ]
+      }
+    },
+    "Focus": {
+      "XMargin": 500,
+      "YMargin": 300,
+      "Set": {
+        "ModelGuid": "3a5b5adaff5c40dea6e1e37854ba6887",
+        "HistoryGuids": [
+          "3a5b5adaff5c40dea6e1e37854ba6887"
+        ]
+      },
+      "Template": {
+        "RadiusX": 5,
+        "RadiusY": 5,
+        "Priority": 0,
+        "Enabled": false
+      }
+    }
+  }
+}

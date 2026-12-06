@@ -1,0 +1,16 @@
+{
+  "Guid": "a75b50865a274cf5a0ee312f1dadaf45",
+  "Name": "GameConfig_Camera_Y",
+  "ModelType": "SolsDawn.Engine.Follow",
+  "CategoryTags": "Camera axis",
+  "LastUpdatedTicks": 639321458530587155,
+  "RawData": {
+    "FinishMargin": 5,
+    "Movement": {
+      "ModelGuid": "60ede0491f184766afc9361e75a3c308",
+      "HistoryGuids": [
+        "60ede0491f184766afc9361e75a3c308"
+      ]
+    }
+  }
+}
