@@ -1,0 +1,41 @@
+{
+  "Guid": "a070328c68ed445995552201cda84cf9",
+  "Name": "GameConfig_Camera_X_Movement",
+  "ModelType": "SolsDawn.Engine.MarginAdsr",
+  "CategoryTags": "Camera movement",
+  "LastUpdatedTicks": 639321585698283406,
+  "RawData": {
+    "ControlledMargin": 753,
+    "PeakMargin": 753,
+    "Attack": {
+      "ModelGuid": "b9a23ea938f34b95a7dc5fbbf1e39b08",
+      "HistoryGuids": [
+        "a0b5ffc60b194bf9b9116f9b24ce77aa",
+        "b9a23ea938f34b95a7dc5fbbf1e39b08"
+      ]
+    },
+    "Decay": {
+      "ModelGuid": "9485b1dd7f0e46b2b4a21958be8289c7",
+      "HistoryGuids": [
+        "16f565c2110842c6b57c53485e214ca6",
+        "d30801876da74134b97ddb9c20fd0682",
+        "9485b1dd7f0e46b2b4a21958be8289c7"
+      ]
+    },
+    "Release": {
+      "ModelGuid": "default:SolsDawn.Gameplay.LinearSlowdown",
+      "HistoryGuids": [
+        "d30801876da74134b97ddb9c20fd0682"
+      ]
+    },
+    "Turn": {
+      "ModelGuid": "1b7c1a9b9a1a4d18b8eb6f6f3aca5067",
+      "HistoryGuids": [
+        "94b6caa3f78f44cdaed2e67d4a7caa4f",
+        "1835147d0491402d8f144bba409695e3",
+        "6b18484c580d42d38c7dfe91d3ec0ac0",
+        "1b7c1a9b9a1a4d18b8eb6f6f3aca5067"
+      ]
+    }
+  }
+}

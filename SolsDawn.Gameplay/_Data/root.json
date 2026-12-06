@@ -1,0 +1,27 @@
+{
+  "Guid": "root",
+  "Name": "GameConfig",
+  "ModelType": "SolsDawn.Gameplay.GameConfig",
+  "CategoryTags": "GameConfig",
+  "LastUpdatedTicks": 639321588935743316,
+  "RawData": {
+    "Player": {
+      "ModelGuid": "e95d46b9b97f46f6948ac1e44eab4ab5",
+      "HistoryGuids": [
+        "e95d46b9b97f46f6948ac1e44eab4ab5"
+      ]
+    },
+    "Enemy": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    },
+    "Camera": {
+      "ModelGuid": "afed0767558947928bdbe72be2f59f54",
+      "HistoryGuids": [
+        "afed0767558947928bdbe72be2f59f54",
+        "30d76c602dd64d6d9bff0921788fe2b8",
+        "c63364b335fb4a6992e75b1458fef322"
+      ]
+    }
+  }
+}

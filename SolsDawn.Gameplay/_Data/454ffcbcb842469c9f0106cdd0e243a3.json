@@ -1,0 +1,10 @@
+{
+  "Guid": "454ffcbcb842469c9f0106cdd0e243a3",
+  "Name": "CameraTurn_Attack",
+  "ModelType": "SolsDawn.Gameplay.SimpleExpectedAttack",
+  "CategoryTags": "ADSR: Attack",
+  "LastUpdatedTicks": 639321526327436552,
+  "RawData": {
+    "ExpectedTime": 0.4
+  }
+}

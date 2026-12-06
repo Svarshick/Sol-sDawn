@@ -1,0 +1,10 @@
+{
+  "Guid": "16f565c2110842c6b57c53485e214ca6",
+  "Name": "RunDecay",
+  "ModelType": "SolsDawn.Gameplay.SquareExpectedSlowdown",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639321470117099998,
+  "RawData": {
+    "ExpectedTime": 0.1
+  }
+}

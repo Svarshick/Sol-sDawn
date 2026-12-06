@@ -1,0 +1,10 @@
+{
+  "Guid": "d4e76cba25da4e169963441c4f979fa4",
+  "Name": "X_forward_Movement_Decay",
+  "ModelType": "SolsDawn.Gameplay.LinearExpectedSlowdown",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639321588813156875,
+  "RawData": {
+    "ExpectedTime": 2
+  }
+}

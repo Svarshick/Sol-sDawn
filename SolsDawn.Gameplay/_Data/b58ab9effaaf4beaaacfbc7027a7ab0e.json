@@ -1,0 +1,29 @@
+{
+  "Guid": "b58ab9effaaf4beaaacfbc7027a7ab0e",
+  "Name": "FallHorizontal*_Turn",
+  "ModelType": "SolsDawn.Engine.Dra",
+  "CategoryTags": "Turn",
+  "LastUpdatedTicks": 639315639283473096,
+  "RawData": {
+    "Decay": {
+      "ModelGuid": "22f8d4f5f3a24b80acd11d01f58cb14c",
+      "HistoryGuids": [
+        "70d1fbb84d6f430bb7318a0a67963069",
+        "22f8d4f5f3a24b80acd11d01f58cb14c"
+      ]
+    },
+    "Release": {
+      "ModelGuid": "5ac91a05dc1344b6b8d62b918c095f11",
+      "HistoryGuids": [
+        "ea24b3b099844e0e8d058f5fb761cc3c",
+        "5ac91a05dc1344b6b8d62b918c095f11"
+      ]
+    },
+    "Attack": {
+      "ModelGuid": "9da3bb3f7663434d83e4b5191c6b414d",
+      "HistoryGuids": [
+        "9da3bb3f7663434d83e4b5191c6b414d"
+      ]
+    }
+  }
+}

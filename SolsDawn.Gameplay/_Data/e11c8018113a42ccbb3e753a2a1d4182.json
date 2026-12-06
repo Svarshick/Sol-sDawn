@@ -1,0 +1,35 @@
+{
+  "Guid": "e11c8018113a42ccbb3e753a2a1d4182",
+  "Name": "X_forward_Movement",
+  "ModelType": "SolsDawn.Engine.MarginAdsr",
+  "CategoryTags": "Camera movement",
+  "LastUpdatedTicks": 639321587095593573,
+  "RawData": {
+    "ControlledMargin": 450,
+    "PeakMargin": 450,
+    "Attack": {
+      "ModelGuid": "4452e7b3c8354f308a95c32802fa3ea8",
+      "HistoryGuids": [
+        "4452e7b3c8354f308a95c32802fa3ea8"
+      ]
+    },
+    "Decay": {
+      "ModelGuid": "4aa577d4c86a4797a68d694243a5ca42",
+      "HistoryGuids": [
+        "4aa577d4c86a4797a68d694243a5ca42"
+      ]
+    },
+    "Release": {
+      "ModelGuid": "939635918e374d509eff968ef09be15b",
+      "HistoryGuids": [
+        "939635918e374d509eff968ef09be15b"
+      ]
+    },
+    "Turn": {
+      "ModelGuid": "f1498482c379438792a940caac56efb5",
+      "HistoryGuids": [
+        "f1498482c379438792a940caac56efb5"
+      ]
+    }
+  }
+}
