@@ -1,0 +1,19 @@
+{
+  "Guid": "8ac42d7cb44945a4b1656b031aa8e4c7",
+  "Name": "Tuned_forward",
+  "ModelType": "SolsDawn.Engine.Forward",
+  "CategoryTags": "Camera axis",
+  "LastUpdatedTicks": 639321784294252332,
+  "RawData": {
+    "Delta": 20,
+    "FinishMargin": 70,
+    "Movement": {
+      "ModelGuid": "88edd576e479438ab10ce388f3139130",
+      "HistoryGuids": [
+        "96b5646d8368489dbb21cffdffa65bc5",
+        "e11c8018113a42ccbb3e753a2a1d4182",
+        "88edd576e479438ab10ce388f3139130"
+      ]
+    }
+  }
+}

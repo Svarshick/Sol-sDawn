@@ -1,0 +1,10 @@
+{
+  "Guid": "b9a23ea938f34b95a7dc5fbbf1e39b08",
+  "Name": "GameConfig_Camera_X_Movement_Attack",
+  "ModelType": "SolsDawn.Gameplay.SimpleExpectedAttack",
+  "CategoryTags": "ADSR: Attack",
+  "LastUpdatedTicks": 639321585698282864,
+  "RawData": {
+    "ExpectedTime": 0.4
+  }
+}

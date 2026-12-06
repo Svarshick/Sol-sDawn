@@ -1,0 +1,27 @@
+{
+  "Guid": "96a011ce1bb74b54a9ad5f2336e32463",
+  "Name": "X_forward_Movement",
+  "ModelType": "SolsDawn.Engine.MarginAdsr",
+  "CategoryTags": "Camera movement",
+  "LastUpdatedTicks": 639321585757110597,
+  "RawData": {
+    "ControlledMargin": 450,
+    "PeakMargin": 450,
+    "Attack": {
+      "ModelGuid": "default:SolsDawn.Gameplay.SimpleExpectedAttack",
+      "HistoryGuids": []
+    },
+    "Decay": {
+      "ModelGuid": "default:SolsDawn.Gameplay.LinearExpectedSlowdown",
+      "HistoryGuids": []
+    },
+    "Release": {
+      "ModelGuid": "default:SolsDawn.Gameplay.LinearExpectedSlowdown",
+      "HistoryGuids": []
+    },
+    "Turn": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    }
+  }
+}

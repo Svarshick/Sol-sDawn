@@ -1,0 +1,10 @@
+{
+  "Guid": "6313def34b684c4f9d08e737d8b2276d",
+  "Name": "GameConfig_Camera_X_Movement_Release",
+  "ModelType": "SolsDawn.Gameplay.SquareExpectedSlowdown",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639321784556922845,
+  "RawData": {
+    "ExpectedTime": 3
+  }
+}

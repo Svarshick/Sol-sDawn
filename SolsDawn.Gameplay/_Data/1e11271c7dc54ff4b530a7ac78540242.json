@@ -1,0 +1,36 @@
+{
+  "Guid": "1e11271c7dc54ff4b530a7ac78540242",
+  "Name": "CameraTurn",
+  "ModelType": "SolsDawn.Engine.Dra",
+  "CategoryTags": "Turn",
+  "LastUpdatedTicks": 639321588813160303,
+  "RawData": {
+    "Decay": {
+      "ModelGuid": "default:SolsDawn.Gameplay.LinearSlowdown",
+      "HistoryGuids": [
+        "82d5394e29d6446d812ec08ffadfe2d9",
+        "e945bf2a44244004bca69b676f1cad22",
+        "56775e8dafce4473a7f3bc97907a8ae4",
+        "284a667c09944889adbb611a19e89f75"
+      ]
+    },
+    "Release": {
+      "ModelGuid": "default:SolsDawn.Gameplay.LinearSlowdown",
+      "HistoryGuids": [
+        "f2d9dabeef324d10a97653ce1819dd23",
+        "38307e12aa0c43d8b24935479745846d",
+        "80b9cc06ded74e7da7b9078779b95d6a",
+        "1acc64faa6dd4a4198842161faac8094"
+      ]
+    },
+    "Attack": {
+      "ModelGuid": "default:SolsDawn.Gameplay.SimpleAttack",
+      "HistoryGuids": [
+        "3fd3a0a911014ffda9e059c1a1a03920",
+        "640e1f3938b145e49691fb52f310e8c9",
+        "454ffcbcb842469c9f0106cdd0e243a3",
+        "2b8276c8788743cc9f88b38358ac9a51"
+      ]
+    }
+  }
+}

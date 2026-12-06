@@ -1,0 +1,44 @@
+{
+  "Guid": "30d76c602dd64d6d9bff0921788fe2b8",
+  "Name": "GameConfig_Camera",
+  "ModelType": "SolsDawn.Engine.CameraSpecs",
+  "CategoryTags": "Camera",
+  "LastUpdatedTicks": 639321588041085264,
+  "RawData": {
+    "Debug": false,
+    "Zoom": 0.8,
+    "Active": {
+      "X": {
+        "ModelGuid": "ccfb741008114f48b59a98befc20c4f2",
+        "HistoryGuids": [
+          "ccfb741008114f48b59a98befc20c4f2"
+        ]
+      },
+      "Y": {
+        "ModelGuid": "66d26f2c6e2344ff8f15378250867a6f",
+        "HistoryGuids": [
+          "ccfb741008114f48b59a98befc20c4f2",
+          "10f8e19b0d124f76817d4fa2f7970035",
+          "63399b837ce24a64b27176e52ef82a83",
+          "66d26f2c6e2344ff8f15378250867a6f"
+        ]
+      }
+    },
+    "Focus": {
+      "XMargin": 450,
+      "YMargin": 300,
+      "Set": {
+        "ModelGuid": "27afb38baeff4cf7b822e4965237e443",
+        "HistoryGuids": [
+          "27afb38baeff4cf7b822e4965237e443"
+        ]
+      },
+      "Template": {
+        "RadiusX": 20,
+        "RadiusY": 20,
+        "Priority": 0,
+        "Enabled": true
+      }
+    }
+  }
+}

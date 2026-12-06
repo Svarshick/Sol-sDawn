@@ -1,0 +1,30 @@
+{
+  "Guid": "1835147d0491402d8f144bba409695e3",
+  "Name": "BasicRun_Turn",
+  "ModelType": "SolsDawn.Engine.Dra",
+  "CategoryTags": "Turn",
+  "LastUpdatedTicks": 639321517147924732,
+  "RawData": {
+    "Decay": {
+      "ModelGuid": "72b73eb3822a4d0ebdda1c94baa9d660",
+      "HistoryGuids": [
+        "82d5394e29d6446d812ec08ffadfe2d9",
+        "72b73eb3822a4d0ebdda1c94baa9d660"
+      ]
+    },
+    "Release": {
+      "ModelGuid": "4d14b1904da8492dbd48ce587750e72c",
+      "HistoryGuids": [
+        "f2d9dabeef324d10a97653ce1819dd23",
+        "4d14b1904da8492dbd48ce587750e72c"
+      ]
+    },
+    "Attack": {
+      "ModelGuid": "63ce35512e1c4630ac69463c99997a23",
+      "HistoryGuids": [
+        "3fd3a0a911014ffda9e059c1a1a03920",
+        "63ce35512e1c4630ac69463c99997a23"
+      ]
+    }
+  }
+}
