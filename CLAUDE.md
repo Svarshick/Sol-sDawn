@@ -39,6 +39,7 @@ MonoGame game on .NET 10.
   - `git data list [-v]`: fetch and list snapshots, newest first. `-v` adds the subject of the code commit each snapshot belongs to.
   - `git data load [tag]`: replace the local `_Data` with the newest snapshot, or the given one. The previous local `_Data` moves to `_Data.bak`.
 - "Change the config according to `data/<hash>`" means: read `_Data` from that tag (`git show data/<hash>:SolsDawn.Gameplay/_Data/<file>`) and fit the current local `_Data` to it, migrating what the code changed since the tag's parent.
+- Engine code must not use MonoGame.Extended. Its helpers, such as vector rotation, assume a clockwise Y-down system, while SolsDawn is Cartesian (Y-up, counterclockwise). What the project needs from it, such as `Transform2`, is copied into Kernel. Apos.Shapes depends on it, so `SolsDawn.Engine.csproj` references it under `Aliases="Extended"`, which keeps its names out of scope. Only `Host/Painter.cs` writes `extern alias Extended;`, to build the `Matrix3x2` arguments of Apos.Shapes texture drawing.
 - Everything code-specific is in English: code, specs, identifiers.
 - Tests use xUnit v3.
 

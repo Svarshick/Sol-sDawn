@@ -31,6 +31,7 @@ Requirements are `ANM-nn`.
 - **ANM-04** Recording a command allocates nothing once the command buffer has grown to the frame's command count. The buffer is reused every frame.
 - **ANM-05** The primitives are: filled circle, circle border, filled rectangle with rotation, filled triangle, filled line with a radius, and texture quad (texture, source rectangle, world matrix, mask color). Composite drawings, such as polygon borders, are recorded as these primitives when they are called.
 - **ANM-06** Textures are sampled with `PointClamp`, so pixel art stays sharp at any zoom.
+- **ANM-07** The batch draws with culling off (`RasterizerState.CullNone`). Culling drops triangles by their winding on screen, and every Y flip reverses it. Apos.Shapes builds quads that are clockwise on a Y-down screen, and its default `CullCounterClockwise` keeps them. The camera view flips Y, so shapes reach the screen counterclockwise. Sprites flip Y once more (ANM-43), so they reach it clockwise, and a sprite with `FlipX` counterclockwise again. Any culling mode would hide some of them, and in 2D there are no back faces to hide.
 
 ## Layers
 
@@ -121,7 +122,7 @@ Requirements are `ANM-nn`.
 - ANM-23: the test itself.
 - ANM-30 to ANM-34: automated tests of the hierarchy.
 - ANM-50, ANM-51, ANM-54: automated tests inside jobs.
-- ANM-01, ANM-05, ANM-06, ANM-10, ANM-11, ANM-20, ANM-22, ANM-40 to ANM-43, ANM-52, ANM-53, ANM-55, ANM-60, ANM-61, ANM-70 to ANM-77, ANM-80: manual check in the running game.
+- ANM-01, ANM-05 to ANM-07, ANM-10, ANM-11, ANM-20, ANM-22, ANM-40 to ANM-43, ANM-52, ANM-53, ANM-55, ANM-60, ANM-61, ANM-70 to ANM-77, ANM-80: manual check in the running game.
 
 ## Known gaps
 
