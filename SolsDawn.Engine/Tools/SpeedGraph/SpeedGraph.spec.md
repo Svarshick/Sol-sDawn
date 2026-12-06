@@ -2,7 +2,7 @@
 
 This spec is the source of truth. Where the code disagrees, the code is wrong unless the spec is changed first.
 
-Code: `SolsDawn.Engine/Tools/SpeedGraph/`, the Speed Graph checkbox in `Tools/DebugWindow.cs` and the sample call in the player phase of `Levels/LevelRunner.cs`.
+Code: `SolsDawn.Engine/Tools/SpeedGraph/`, the Speed Graph checkbox in `Tools/DebugWindow.cs` and the sample call in the after phase of `Levels/LevelRunner.cs`.
 
 Requirements are `SPG-nn`.
 
@@ -11,7 +11,9 @@ Requirements are `SPG-nn`.
 | Term | Meaning |
 |---|---|
 | Frame | One game update. The game runs at a fixed frame rate, 60 frames per second. |
-| Sample | The player's velocity in one frame, X and Y, or a gap when there is no live player. |
+| Sample | The player's velocity in one frame, X and Y, with its frame info, or a gap when there is no live player. |
+| Frame info | What else a sample keeps about its frame (SPG-08). |
+| Series | What the graph draws: Speed, the velocity, or Margin, the signed camera margin of CAM-23. |
 | Recording | The live sequence of samples. |
 | Graph | A saved sequence of samples with a name. |
 | Graph store | The saved graphs. It is a store of the save system (SAV). |
@@ -19,17 +21,28 @@ Requirements are `SPG-nn`.
 | First, last | The frame number of the oldest sample, and one past the newest. For a graph, 0 and its length. |
 | Visible range | The frames the graph area shows, `[start, end)`. |
 | Period | The length of the visible range, `end - start`, in frames. |
-| Shown value | What the graph draws for a sample, chosen by the value mode (SPG-40). |
+| Shown value | What the graph draws for a sample, chosen by the series and the value mode (SPG-40). |
 
 ## Recording
 
-- **SPG-01** Each frame, right after the player phase updates `PlayerController`, the recording takes one sample: `G.Player.Board.Velocity` when `G.Player` is alive, a gap otherwise.
+- **SPG-01** Each frame, right after the camera updates in the after phase (LVL-04), the recording takes one sample: `G.Player.Board.Velocity` and the frame info when `G.Player` is alive, a gap otherwise.
 - **SPG-02** The recording keeps the last 5 minutes, 18000 samples. When it is full, each new sample drops the oldest.
 - **SPG-03** Recording runs from game start, whether the window is open or not.
 - **SPG-04** Stop pauses the recording: frames while it is stopped add no samples and no gaps. Resume continues it.
 - **SPG-05** Clear removes every sample. Frame numbers start again from 0.
-- **SPG-06** A sample keeps both X and Y. The value mode only changes the drawing.
+- **SPG-06** A sample keeps both X and Y and its whole frame info. The series, the value mode and the Show settings only change the drawing.
 - **SPG-07** Switching or restarting a level does not touch the recording. Frames without a player are gaps (SPG-01).
+- **SPG-08** The frame info of a sample:
+
+  | Group | Field | Value |
+  |---|---|---|
+  | Player | State | The type name of the player's state. |
+  | Player | Phase | The player's movement phases, `PlayerBoard.MovePhase` and `PlayerBoard.VerticalPhase` (MOV-08), each a phase with a direction, or none. |
+  | Player | Input | `PlayerBoard.Move` (MOV-13), and whether Jump, Blade and Fire are pressed. |
+  | Camera | Margin | The signed margin of each camera axis (CAM-23). |
+  | Camera | Offset | `c − t` of each camera axis and the extent `E` of that axis (CAM-23). |
+  | Camera | XPhase, YPhase | The phase of each camera axis with its direction (CAM-23). |
+  | Camera | Focus | The index in `Points` of the focus point the camera focuses on (CAM-31), or none. |
 
 ## Graphs
 
@@ -37,7 +50,7 @@ Requirements are `SPG-nn`.
 - **SPG-11** A new graph is named `graph<N>`. N is one more than the largest number among graphs named `graph<number>`, or 1 when there is none.
 - **SPG-12** Graph names are unique, ignoring case, and contain no spaces: spaces are replaced with underscores. A rename to an empty or taken name is rejected, and the name stays.
 - **SPG-13** Crop replaces a graph's samples with those in the visible range. It is disabled when the visible range covers the whole graph.
-- **SPG-14** A graph keeps its id, name, frame rate, creation time, and X and Y of every sample, with gaps.
+- **SPG-14** A graph keeps its id, name, frame rate, creation time, and X, Y and frame info of every sample, with gaps. A graph file saved before frame info existed loads with no frame info: its Margin series is all gaps and its tooltip says `no info`.
 - **SPG-15** Adding, renaming, cropping and deleting graphs are unsaved changes of the graph store (SAV-01). The recording is never written to disk.
 
 ## Storage
@@ -57,7 +70,7 @@ Requirements are `SPG-nn`.
 
 ## Visible range
 
-- **SPG-40** The value modes are Total, Horizontal and Vertical. Total shows `|v|`, Horizontal `v.X` and Vertical `v.Y`. With Absolute checked, Horizontal and Vertical show `|v.X|` and `|v.Y|`. Absolute is disabled in Total. The value mode and Absolute are shared by Live and View.
+- **SPG-40** The series is Speed or Margin, Speed at start. The series gives the vector `v` of each sample: the velocity for Speed, the signed margins `(X, Y)` for Margin. A sample without frame info is a gap in Margin. The value modes are Total, Horizontal and Vertical. Total shows `|v|`, Horizontal `v.X` and Vertical `v.Y`. With Absolute checked, Horizontal and Vertical show `|v.X|` and `|v.Y|`. Absolute is disabled in Total. The series, the value mode and Absolute are shared by Live and View.
 - **SPG-41** The period is entered in seconds and rounded to whole frames, at least 2. The field shows seconds and frames.
 - **SPG-42** In Live the period is at most the recording limit (SPG-02), and it is 10 seconds at start. In View it is at most the graph's length, and opening a graph shows the whole graph.
 - **SPG-43** Changing the period in the field keeps the end of the visible range.
@@ -72,7 +85,7 @@ Requirements are `SPG-nn`.
 
 ## Axis
 
-- **SPG-50** The axis max field takes a speed of at least 0, and it is 0 at start. The effective max M is the larger of the field and the highest absolute shown value in the visible range. When M is 0, M is 1.
+- **SPG-50** The axis max field takes a value of at least 0, and it is 0 at start. The effective max M is the larger of the field and the highest absolute shown value in the visible range. When M is 0, M is 1.
 - **SPG-51** Total and Absolute draw from 0 to M. Signed Horizontal and Vertical draw from -M to M, with a line at 0.
 
 ## Drawing
@@ -81,14 +94,38 @@ Requirements are `SPG-nn`.
 - **SPG-61** Vertical grid lines are drawn at frames that are multiples of the frame step. The frame step is the smallest value of the step list whose lines are at least 6 px apart. The step list is 1, 2, 3, 5, 10, 15 and 30 frames, then 1, 2, 5, 10, 15, 30, 60, 120 and 300 seconds.
   Example: a period of 10 frames on 400 px gets a line at every frame. A period of 600 frames on 500 px gets a line every 10 frames.
 - **SPG-62** Major lines are brighter and labelled with their time in seconds. They are at multiples of the major step: the smallest value of the step list that is a multiple of the frame step and whose lines are at least 60 px apart.
-- **SPG-63** Horizontal grid lines are at multiples of the smallest speed step of the form 1, 2 or 5 times a power of 10 whose lines are at least 24 px apart. Each is labelled with its speed.
+- **SPG-63** Horizontal grid lines are at multiples of the smallest value step of the form 1, 2 or 5 times a power of 10 whose lines are at least 24 px apart. Each is labelled with its value.
 - **SPG-64** Samples are joined by a line, and a gap breaks it. When frames are at least 6 px apart, each sample is also drawn as a dot.
-- **SPG-65** Hovering the graph area draws a cursor line at the nearest frame, and a tooltip shows its frame, time, X, Y and `|v|`, or `gap`.
+- **SPG-65** Hovering the graph area or the state strip draws a cursor line at the nearest frame, and a tooltip shows its frame and time, then `gap`, or the lines the Show settings enable, indented under their group:
+
+  ```
+  Frame 120
+  Time 2.000 s
+  Player:
+    Speed X 3.000  Y 0.000  |v| 3.000
+    State FallState
+    Phase Horizontal A dir 1, Vertical S dir 1
+    Input Move -1 Jump
+  Camera:
+    Margin X -15  Y 0  |m| 15
+    Offset X -1.20u -3%  Y 0.50u 2%
+    XPhase S dir -1
+    YPhase I dir 0
+    Focus none
+  ```
+
+  - Speed is X, Y and `|v|` of the velocity.
+  - A phase is written I, A, D, S, R, TD, TR or TA, then `dir` and its direction. Phase shows `none` when both movement phases are none, one phase when only `MovePhase` is set, and `Horizontal` and `Vertical` when `VerticalPhase` is set.
+  - Input lists `Move` with its sign when it is not 0, then `Jump`, `Blade` and `Fire` when pressed, or `none`.
+  - Offset shows each axis in world units and in percent of `E`.
+  - A sample without frame info shows `no info` in place of the fields of SPG-08, and no Camera group. A group whose lines are all disabled is not shown.
+- **SPG-66** A Show button opens the Show settings: a checkbox for Speed, for each field of SPG-08, and for the state strip. All are checked at start. They are shared by Live and View and are not saved.
+- **SPG-67** The state strip is a band between the graph area and the time labels. Each frame is drawn in the color of its state; frames that are gaps or have no frame info are left empty. One state name always gets the same color. When a pixel column covers several frames, it shows the state of the first of them.
 
 ## Verification
 
-- SPG-02, SPG-04 to SPG-06, SPG-10 to SPG-22, SPG-40 to SPG-46, SPG-50 and SPG-61 to SPG-63: automated tests with xUnit v3, headless, against a temporary folder. The gap of SPG-01 is tested too. The UI parts of those are checked manually.
-- SPG-01, SPG-03, SPG-07, SPG-30 to SPG-35, SPG-47, SPG-48, SPG-51, SPG-60, SPG-64 and SPG-65: manual check in the running game.
+- SPG-02, SPG-04 to SPG-06, SPG-08, SPG-10 to SPG-22, SPG-40 to SPG-46, SPG-50 and SPG-61 to SPG-63: automated tests with xUnit v3, headless, against a temporary folder. The gap of SPG-01 is tested too. The UI parts of those are checked manually.
+- SPG-01, SPG-03, SPG-07, SPG-30 to SPG-35, SPG-47, SPG-48, SPG-51, SPG-60 and SPG-64 to SPG-67: manual check in the running game.
 
 ## Known limits
 

@@ -52,7 +52,6 @@ internal static class LevelRunner
         {
             if (G.Player is { IsDestroyed: false } player)
                 player.Controller.Update();
-            SpeedGraphs.Record(G.Player is { IsDestroyed: false } alive ? alive.Board.Velocity : null);
             await NextFrame();
         }
     }
@@ -80,7 +79,9 @@ internal static class LevelRunner
         while (true)
         {
             CombatSystem.Resolve();
-            CameraController.Update(_camera.GetActiveInstance(), G.Player is { IsDestroyed: false } player ? player : null);
+            var player = G.Player is { IsDestroyed: false } alive ? alive : null;
+            CameraController.Update(_camera.GetActiveInstance(), player);
+            SpeedGraphs.Record(player);
             WorldEditor.Update();
             await NextFrame();
         }

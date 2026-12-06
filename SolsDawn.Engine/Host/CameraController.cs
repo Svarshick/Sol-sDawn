@@ -162,6 +162,8 @@ internal struct CameraAxisState
     public MovementMemory Memory;
     public int Heading;
     public int Still;
+    public float Applied;
+    public float Target;
 }
 
 internal static class CameraController
@@ -170,6 +172,8 @@ internal static class CameraController
     private static Vector2 _previous;
     private static CameraAxisState _x;
     private static CameraAxisState _y;
+
+    public static FrameInfo Frame { get; private set; }
 
     public static void Update(CameraSpecs specs, Player? player)
     {
@@ -196,11 +200,38 @@ internal static class CameraController
             Step(specs.Active.X.GetActiveInstance(), ref _x, c.X, p.X, p.X - _previous.X, extent.X, DeltaTime),
             Step(specs.Active.Y.GetActiveInstance(), ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y, DeltaTime));
         var focus = specs.Focus;
-        Camera.Position = Focus(focus.Set.GetActiveInstance(), new Vector2(focus.XMargin, focus.YMargin), c, axes, p, DeltaTime);
+        var set = focus.Set.GetActiveInstance();
+        var point = Choose(set, p);
+        var margin = new Vector2(focus.XMargin, focus.YMargin);
+        Camera.Position = Focus(point, margin, c, axes, p, DeltaTime);
         _previous = p;
+        Frame = Info(_x, _y, set, point, margin, c, p, extent);
     }
 
-    public static Vector2 Focus(FocusPointSet set, Vector2 margin, Vector2 c, Vector2 axes, Vector2 p, float dt)
+    public static FrameInfo Info(CameraAxisState x, CameraAxisState y, FocusPointSet set, FocusPoint? point, Vector2 margin, Vector2 c, Vector2 p, Vector2 extent)
+    {
+        var applied = point is null ? new Vector2(x.Applied, y.Applied) : margin;
+        var offset = c - (point is null ? new Vector2(x.Target, y.Target) : FocusTarget(point, p));
+        return new FrameInfo
+        {
+            MarginX = applied.X * Math.Sign(offset.X),
+            MarginY = applied.Y * Math.Sign(offset.Y),
+            OffsetX = offset.X,
+            OffsetY = offset.Y,
+            ExtentX = extent.X,
+            ExtentY = extent.Y,
+            CameraX = MovementPhase.Of(x.Memory, x.Margin),
+            CameraY = MovementPhase.Of(y.Memory, y.Margin),
+            Focus = point is null ? null : set.Points.IndexOf(point)
+        };
+    }
+
+    public static Vector2 Focus(FocusPoint? point, Vector2 margin, Vector2 c, Vector2 axes, Vector2 p, float dt) =>
+        point is null ? axes : c + margin * dt / 100f * (FocusTarget(point, p) - c);
+
+    private static Vector2 FocusTarget(FocusPoint point, Vector2 p) => (p + point.Position) / 2f;
+
+    public static FocusPoint? Choose(FocusPointSet set, Vector2 p)
     {
         FocusPoint? best = null;
         foreach (var f in set.Points)
@@ -212,10 +243,7 @@ internal static class CameraController
                 best = f;
         }
 
-        if (best is null)
-            return axes;
-        var target = (p + best.Position) / 2f;
-        return c + margin * dt / 100f * (target - c);
+        return best;
     }
 
     public static bool Inside(FocusPoint f, Vector2 p)
@@ -240,10 +268,17 @@ internal static class CameraController
         var input = s.Still < 2 ? s.Heading : 0;
         s.Margin = model.Movement.GetActiveInstance().Calculate(s.Margin, input, dt, ref s.Memory);
         if ((AdsrPhase)s.Memory.Phase == AdsrPhase.Idle)
-            return Move(c, p, model.FinishMargin, dt);
+        {
+            s.Applied = model.FinishMargin;
+            s.Target = p;
+        }
+        else
+        {
+            s.Applied = Math.Abs(s.Margin);
+            s.Target = model is Forward forward ? p + input * forward.Delta / 100f * extent : p;
+        }
 
-        var target = model is Forward forward ? p + input * forward.Delta / 100f * extent : p;
-        return Move(c, target, Math.Abs(s.Margin), dt);
+        return Move(c, s.Target, s.Applied, dt);
     }
 
     private static float Move(float c, float p, float margin, float dt) => c + margin * dt / 100f * (p - c);

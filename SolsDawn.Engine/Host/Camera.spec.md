@@ -50,6 +50,7 @@ Requirements are `CAM-nn`.
   | `Forward` | `p + i · l` |
 
 - **CAM-22** So moving runs A, D and S, stopping runs R and then the finish, and a reversal runs the turn, which brakes the margin before the target crosses to the other side. In `Forward` the target already lies on the new side during the turn, and lies at `p` during R.
+- **CAM-23** Each update, for each axis, the camera keeps the margin `k` and the target `t` of the move it applied: those of CAM-21, or those of the focus move (CAM-31). The signed margin is `k · sign(c − t)`, with `c` the position before the move, so it is 0 when `c = t`. With the offset `c − t`, the extent, the phase of each axis with the sign of its ADSR margin as its direction, and the focus point, it is read by the Speed Graph (SPG-08) and changes nothing in the camera.
 
 ## Focus
 
@@ -59,7 +60,7 @@ Requirements are `CAM-nn`.
 
 ## Verification
 
-- CAM-20 to CAM-22: automated tests with xUnit v3 that run one axis directly.
+- CAM-20 to CAM-23: automated tests with xUnit v3 that run one axis directly.
 - CAM-30 to CAM-32: automated tests with xUnit v3 of the point choice and the focus move.
 - CAM-01 to CAM-07, CAM-10, CAM-11: manual check in the running game.
 

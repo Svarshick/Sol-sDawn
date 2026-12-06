@@ -42,6 +42,8 @@ internal class PlayerController
         {
             board.ControlBack = false;
             board.Parried = false;
+            board.MovePhase = null;
+            board.VerticalPhase = null;
             _player.Enter(next);
         }
 

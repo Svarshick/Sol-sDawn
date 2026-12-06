@@ -3,6 +3,12 @@ using Microsoft.Xna.Framework;
 
 namespace SolsDawn.Engine;
 
+internal enum Series
+{
+    Speed,
+    Margin
+}
+
 internal enum ValueMode
 {
     Total,
@@ -155,16 +161,26 @@ internal static class GraphMath
         _ => absolute ? MathF.Abs(velocity.Y) : velocity.Y
     };
 
-    public static float AxisMax(ISpeedSamples samples, long start, long end, ValueMode mode, bool absolute, float field)
+    public static bool TryGet(ISpeedSamples samples, long frame, Series series, out Vector2 value)
+    {
+        if (series == Series.Speed)
+            return samples.TryGet(frame, out value);
+
+        var found = samples.TryGetInfo(frame, out var info);
+        value = info.Margin;
+        return found;
+    }
+
+    public static float AxisMax(ISpeedSamples samples, long start, long end, Series series, ValueMode mode, bool absolute, float field)
     {
         var max = Math.Max(0f, field);
         var from = Math.Max(start, samples.First);
         var to = Math.Min(end, samples.Last);
         for (var frame = from; frame < to; frame++)
         {
-            if (samples.TryGet(frame, out var velocity))
+            if (TryGet(samples, frame, series, out var vector))
             {
-                var value = MathF.Abs(Shown(velocity, mode, absolute));
+                var value = MathF.Abs(Shown(vector, mode, absolute));
                 if (value > max)
                     max = value;
             }

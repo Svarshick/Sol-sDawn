@@ -4,12 +4,35 @@ using Microsoft.Xna.Framework;
 
 namespace SolsDawn.Engine;
 
+internal readonly record struct FrameInfo
+{
+    public float MarginX { get; init; }
+    public float MarginY { get; init; }
+    public float OffsetX { get; init; }
+    public float OffsetY { get; init; }
+    public float ExtentX { get; init; }
+    public float ExtentY { get; init; }
+    public string? State { get; init; }
+    public MovementPhase? MovePhase { get; init; }
+    public MovementPhase? VerticalPhase { get; init; }
+    public int Move { get; init; }
+    public bool Jump { get; init; }
+    public bool Blade { get; init; }
+    public bool Fire { get; init; }
+    public MovementPhase CameraX { get; init; }
+    public MovementPhase CameraY { get; init; }
+    public int? Focus { get; init; }
+
+    [JsonIgnore] public Vector2 Margin => new(MarginX, MarginY);
+}
+
 internal interface ISpeedSamples
 {
     int FrameRate { get; }
     long First { get; }
     long Last { get; }
     bool TryGet(long frame, out Vector2 velocity);
+    bool TryGetInfo(long frame, out FrameInfo info);
 }
 
 internal static class SpeedSamplesExtensions
@@ -26,13 +49,14 @@ internal sealed class SpeedRecording : ISpeedSamples
 
     private readonly Vector2[] _values = new Vector2[Capacity];
     private readonly bool[] _present = new bool[Capacity];
+    private readonly FrameInfo?[] _info = new FrameInfo?[Capacity];
 
     public int FrameRate => FramesPerSecond;
     public long First => Math.Max(0, Last - Capacity);
     public long Last { get; private set; }
     public bool IsStopped { get; set; }
 
-    public void Add(Vector2? velocity)
+    public void Add(Vector2? velocity, FrameInfo? info = null)
     {
         if (IsStopped)
             return;
@@ -40,6 +64,7 @@ internal sealed class SpeedRecording : ISpeedSamples
         var index = (int)(Last % Capacity);
         _present[index] = velocity.HasValue;
         _values[index] = velocity ?? default;
+        _info[index] = velocity.HasValue ? info : null;
         Last++;
     }
 
@@ -55,6 +80,16 @@ internal sealed class SpeedRecording : ISpeedSamples
         velocity = _values[index];
         return _present[index];
     }
+
+    public bool TryGetInfo(long frame, out FrameInfo info)
+    {
+        info = default;
+        if (!this.Contains(frame) || _info[(int)(frame % Capacity)] is not { } value)
+            return false;
+
+        info = value;
+        return true;
+    }
 }
 
 internal sealed class SavedGraph : ISpeedSamples
@@ -65,6 +100,7 @@ internal sealed class SavedGraph : ISpeedSamples
     public long CreatedTicks { get; set; } = DateTime.UtcNow.Ticks;
     public float?[] X { get; set; } = [];
     public float?[] Y { get; set; } = [];
+    public FrameInfo?[] Info { get; set; } = [];
 
     [JsonIgnore] public long First => 0;
     [JsonIgnore] public long Last => X.Length;
@@ -80,6 +116,16 @@ internal sealed class SavedGraph : ISpeedSamples
         return true;
     }
 
+    public bool TryGetInfo(long frame, out FrameInfo info)
+    {
+        info = default;
+        if (!this.Contains(frame) || frame >= Info.Length || Info[frame] is not { } value)
+            return false;
+
+        info = value;
+        return true;
+    }
+
     public static bool TryClip(ISpeedSamples source, long start, long end, out long from, out long to)
     {
         from = Math.Max(start, source.First);
@@ -92,6 +138,7 @@ internal sealed class SavedGraph : ISpeedSamples
         var length = (int)(to - from);
         var xs = new float?[length];
         var ys = new float?[length];
+        var info = new FrameInfo?[length];
         for (var i = 0; i < length; i++)
         {
             if (source.TryGet(from + i, out var velocity))
@@ -99,10 +146,14 @@ internal sealed class SavedGraph : ISpeedSamples
                 xs[i] = velocity.X;
                 ys[i] = velocity.Y;
             }
+
+            if (source.TryGetInfo(from + i, out var frameInfo))
+                info[i] = frameInfo;
         }
 
         X = xs;
         Y = ys;
+        Info = info;
         FrameRate = source.FrameRate;
     }
 }

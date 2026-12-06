@@ -18,7 +18,8 @@ internal static partial class SpeedGraphs
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
+        Converters = { new JsonStringEnumConverter() }
     };
 
     public static SpeedRecording Recording { get; private set; } = new();
@@ -45,6 +46,8 @@ internal static partial class SpeedGraphs
                             ?? throw new InvalidDataException("empty file");
                 if (graph.X.Length != graph.Y.Length)
                     throw new InvalidDataException("X and Y lengths differ");
+                if (graph.Info.Length != 0 && graph.Info.Length != graph.X.Length)
+                    throw new InvalidDataException("Info and X lengths differ");
                 if (graph.FrameRate <= 0)
                     throw new InvalidDataException("frame rate must be positive");
 
@@ -59,7 +62,27 @@ internal static partial class SpeedGraphs
         }
     }
 
-    public static void Record(Vector2? velocity) => Recording.Add(velocity);
+    public static void Record(Player? player)
+    {
+        if (player is null)
+        {
+            Recording.Add(null);
+            return;
+        }
+
+        var board = player.Board;
+        var input = GameplayAPI.Input;
+        Recording.Add(board.Velocity, CameraController.Frame with
+        {
+            State = player.State?.GetType().Name,
+            MovePhase = board.MovePhase,
+            VerticalPhase = board.VerticalPhase,
+            Move = board.Move,
+            Jump = input.Jump,
+            Blade = input.Blade.IsPressed,
+            Fire = input.Fire.IsPressed
+        });
+    }
 
     public static string NextName()
     {
@@ -95,7 +118,7 @@ internal static partial class SpeedGraphs
             return false;
 
         SavedGraph.TryClip(graph, start, end, out var from, out var to);
-        var copy = new SavedGraph { X = graph.X, Y = graph.Y, FrameRate = graph.FrameRate };
+        var copy = new SavedGraph { X = graph.X, Y = graph.Y, Info = graph.Info, FrameRate = graph.FrameRate };
         graph.SetSamples(copy, from, to);
         _dirty.Add(graph.Id);
         return true;

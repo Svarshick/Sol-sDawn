@@ -124,7 +124,52 @@ public sealed class CameraTests : IDisposable
     private static Vector2 Focus(Vector2 p, params FocusPoint[] points) => Focus(new Vector2(100f), p, points);
 
     private static Vector2 Focus(Vector2 margin, Vector2 p, params FocusPoint[] points) =>
-        CameraController.Focus(new FocusPointSet { Points = [..points] }, margin, Before, Axes, p, FocusDt);
+        CameraController.Focus(CameraController.Choose(new FocusPointSet { Points = [..points] }, p), margin, Before, Axes, p, FocusDt);
+
+    [Fact]
+    public void CAM23_AxisKeepsAppliedMarginAndTarget()
+    {
+        var forward = Axis(new Forward { Delta = 20 });
+        var state = new CameraAxisState();
+        var p = 0f;
+
+        Step(forward, ref state, 0f, ref p, 10f);
+        Assert.Equal(50f, state.Applied, 3);
+        Assert.Equal(30f, state.Target, 3);
+
+        state = new CameraAxisState();
+        Step(forward, ref state, 0f, ref p, 0f);
+        Assert.Equal(AdsrPhase.Idle, Phase(state));
+        Assert.Equal(10f, state.Applied);
+        Assert.Equal(p, state.Target);
+    }
+
+    [Fact]
+    public void CAM23_SignedMarginFollowsCameraMinusTarget()
+    {
+        var x = new CameraAxisState { Applied = 30f, Target = 5f, Margin = -12f, Memory = new MovementMemory { Phase = (int)AdsrPhase.Decay } };
+        var y = new CameraAxisState { Applied = 20f, Target = -2f };
+        var set = new FocusPointSet();
+        var extent = new Vector2(32f, 18f);
+
+        var info = CameraController.Info(x, y, set, null, new Vector2(7f), new Vector2(1f, -2f), Vector2.Zero, extent);
+        Assert.Equal(-30f, info.MarginX);
+        Assert.Equal(0f, info.MarginY);
+        Assert.Equal(-4f, info.OffsetX);
+        Assert.Equal(extent, new Vector2(info.ExtentX, info.ExtentY));
+        Assert.Equal(new MovementPhase(AdsrPhase.Decay, -1), info.CameraX);
+        Assert.Equal(new MovementPhase(AdsrPhase.Idle, 0), info.CameraY);
+        Assert.Null(info.Focus);
+
+        var point = Point(10f, 0f);
+        set.Points.Add(Point(50f, 50f));
+        set.Points.Add(point);
+        info = CameraController.Info(x, y, set, point, new Vector2(7f, 9f), new Vector2(8f, -1f), new Vector2(2f, 0f), extent);
+        Assert.Equal(7f, info.MarginX);
+        Assert.Equal(-9f, info.MarginY);
+        Assert.Equal(2f, info.OffsetX);
+        Assert.Equal(1, info.Focus);
+    }
 
     [Fact]
     public void CAM30_AxisStepsStandOutsideEveryEnabledPoint()

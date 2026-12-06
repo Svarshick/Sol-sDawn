@@ -49,6 +49,10 @@ Requirements are `MOV-nn`.
 - **MOV-05** Movement models, `Dra` and phase models hold only configuration. All movement runtime state is in the memory, which is never saved and never shared between Jobs, so any number of slots and entities may reference the same model.
 - **MOV-06** A movement model accepts any memory value on any frame, including one written by the other movement model type before a swap. A phase value it does not know is treated as Idle.
 - **MOV-07** States read the move input as `PlayerBoard.Move`, a `Sign` along the movement axis (MOV-10 to MOV-14).
+- **MOV-08** Each update, a state writes its movement phases to `PlayerBoard`. A movement phase is an `AdsrPhase` and a direction, the sign of the speed the model returned along its own axis: -1, 0 or 1.
+  - After each `Calculate` of a slot of MOV-02, the phase in its memory: `VerticalPhase` for the `Vertical` slots of `FallState` and `DownAttackState`, `MovePhase` for the others.
+  - `DownAttackState` writes `MovePhase` as Release with the sign of its horizontal direction, and `BounceState` as Attack with the sign of its speed.
+  - `PlayerController` sets both to none whenever it enters a state (CMB-25), so `IdleState` shows none. Nothing reads them but debug tools (SPG-08).
 
 ## Move input
 
@@ -194,7 +198,7 @@ Requirements are `MOV-nn`.
 - MOV-03, MOV-05, MOV-06, MOV-30 to MOV-39 and MOV-50 to MOV-53: automated tests with xUnit v3 that call `Calculate` directly with a fixed `dt`, using phase models defined in the test project.
 - MOV-31 through CFG-66: automated tests with xUnit v3.
 - MOV-11 to MOV-14: automated tests with xUnit v3 that call the projection and holding with given directions and axes.
-- MOV-01, MOV-02, MOV-04, MOV-07, MOV-10, MOV-40, MOV-60 to MOV-63, MOV-70 to MOV-75 and MOV-80 to MOV-85: manual check in the running game.
+- MOV-01, MOV-02, MOV-04, MOV-07, MOV-08, MOV-10, MOV-40, MOV-60 to MOV-63, MOV-70 to MOV-75 and MOV-80 to MOV-85: manual check in the running game.
 
 ## Known gaps
 

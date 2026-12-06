@@ -26,9 +26,9 @@ Requirements are `LVL-nn`.
 - **LVL-03** The engine updates input before the root job, every frame.
 - **LVL-04** The runner creates its phases in this order, and every frame they run in this order:
   1. Effects: the owner job of `Effects` (CMB-41, CMB-45).
-  2. Player: when `G.Player` is alive, its `PlayerController` updates (CMB-22). Then the speed recording takes its sample (SPG-01).
+  2. Player: when `G.Player` is alive, its `PlayerController` updates (CMB-22).
   3. Level host: the current level job and every subjob it started, such as enemy behaviours.
-  4. After: `CombatSystem.Resolve` (CMB-10), then the camera updates (CAM-10), then the World Editor handles editor clicks (WED-21, WED-22).
+  4. After: `CombatSystem.Resolve` (CMB-10), then the camera updates (CAM-10), then the speed recording takes its sample (SPG-01), then the World Editor handles editor clicks (WED-21, WED-22).
 
   This works because a job updates its subjobs in the order they were created, depth-first, before its own code.
 

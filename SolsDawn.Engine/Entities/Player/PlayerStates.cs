@@ -84,6 +84,7 @@ internal struct AttackMotion
     {
         if (Speed < peakSpeed)
             Speed = movement.Calculate(DeltaTime, Speed, EntrySpeed, 0f, peakSpeed);
+        board.MovePhase = new MovementPhase(AdsrPhase.Attack, Speed.Sign());
 
         board.Velocity = Axis * Speed;
         return Speed >= peakSpeed;
@@ -92,6 +93,7 @@ internal struct AttackMotion
     public void Step(PlayerBoard board, IMovementModel movement, ref MovementMemory memory)
     {
         Speed = movement.Calculate(Speed, Sign.Positive, DeltaTime, ref memory);
+        board.MovePhase = MovementPhase.Of(memory, Speed);
         board.Velocity = Axis * Speed;
     }
 
@@ -152,6 +154,7 @@ internal class RunState : PlayerState
                 v = Projection.GetActiveInstance().Calculate(board.Velocity, tangent);
 
             v = Movement.GetActiveInstance().Calculate(v, board.Move, DeltaTime, ref memory);
+            board.MovePhase = MovementPhase.Of(memory, v);
             board.Velocity = v * tangent;
             await NextFrame();
         }
@@ -201,6 +204,7 @@ internal class JumpState : PlayerState
         while (true)
         {
             v = kind.Movement.GetActiveInstance().Calculate(v, Sign.Positive, DeltaTime, ref memory);
+            board.MovePhase = MovementPhase.Of(memory, v);
             board.Velocity = v * axis;
 
             if (time >= kind.Duration)
@@ -237,6 +241,8 @@ internal class FallState : PlayerState
 
             var vx = Horizontal.GetActiveInstance().Calculate(board.Velocity.X, board.Move, DeltaTime, ref horizontalMemory);
             var vd = Vertical.GetActiveInstance().Calculate(-board.Velocity.Y, Sign.Positive, DeltaTime, ref verticalMemory);
+            board.MovePhase = MovementPhase.Of(horizontalMemory, vx);
+            board.VerticalPhase = MovementPhase.Of(verticalMemory, vd);
             board.Velocity = new Vector2(vx, -vd);
             await NextFrame();
         }
@@ -446,8 +452,10 @@ internal class DownAttackState : PlayerState
         while (true)
         {
             var vd = Vertical.GetActiveInstance().Calculate(-board.Velocity.Y, Sign.Positive, DeltaTime, ref memory);
+            board.VerticalPhase = MovementPhase.Of(memory, vd);
             if (h > 0f)
                 h = Horizontal.GetActiveInstance().Calculate(DeltaTime, h, h0, h0, 0f);
+            board.MovePhase = new MovementPhase(AdsrPhase.Release, hDir);
             board.Velocity = new Vector2(hDir * h, -vd);
 
             if (!attack.IsDestroyed)

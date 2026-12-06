@@ -15,6 +15,12 @@ internal sealed class FakeSamples(long first, long last) : ISpeedSamples
         velocity = new Vector2(frame, -frame);
         return this.Contains(frame);
     }
+
+    public bool TryGetInfo(long frame, out FrameInfo info)
+    {
+        info = new FrameInfo { MarginX = -frame, MarginY = 2 * frame };
+        return this.Contains(frame);
+    }
 }
 
 [Collection("Library")]
@@ -281,6 +287,76 @@ public sealed class SpeedGraphTests : IDisposable
     }
 
     [Fact]
+    public void SPG08_SampleKeepsFrameInfoAndGapsDropIt()
+    {
+        var recording = SpeedGraphs.Recording;
+        var info = new FrameInfo { MarginX = -5, State = "RunState", MovePhase = new MovementPhase(AdsrPhase.Decay, -1), Move = -1, Jump = true, Focus = 2 };
+        recording.Add(Vector2.One, info);
+        recording.Add(null, info);
+        recording.Add(Vector2.One);
+
+        Assert.True(recording.TryGetInfo(0, out var kept));
+        Assert.Equal(info, kept);
+        Assert.False(recording.TryGetInfo(1, out _));
+        Assert.False(recording.TryGetInfo(2, out _));
+    }
+
+    [Fact]
+    public void SPG14_FrameInfoIsSavedAndLoadedBack()
+    {
+        var info = new FrameInfo { MarginY = 12, ExtentX = 32f, State = "FallState", VerticalPhase = new MovementPhase(AdsrPhase.TurnAttack, 1), Fire = true, CameraX = new MovementPhase(AdsrPhase.Release, -1) };
+        SpeedGraphs.Recording.Add(Vector2.One, info);
+        SpeedGraphs.Recording.Add(null);
+        var graph = SpeedGraphs.Add(SpeedGraphs.Recording, 0, 2)!;
+        SpeedGraphs.Save();
+
+        SpeedGraphs.Initialize(_directory);
+        var loaded = Assert.Single(SpeedGraphs.Graphs);
+        Assert.True(loaded.TryGetInfo(0, out var kept));
+        Assert.Equal(info, kept);
+        Assert.False(loaded.TryGetInfo(1, out _));
+        Assert.Equal(graph.Info.Length, loaded.Info.Length);
+    }
+
+    [Fact]
+    public void SPG14_GraphFileWithoutFrameInfoLoadsWithoutInfo()
+    {
+        File.WriteAllText(Path.Combine(_directory, "old.json"), "{\"Name\":\"old\",\"FrameRate\":60,\"X\":[1,null],\"Y\":[2,null]}");
+
+        SpeedGraphs.Initialize(_directory);
+        var loaded = Assert.Single(SpeedGraphs.Graphs);
+        Assert.True(loaded.TryGet(0, out _));
+        Assert.False(loaded.TryGetInfo(0, out _));
+        Assert.False(GraphMath.TryGet(loaded, 0, Series.Margin, out _));
+    }
+
+    [Fact]
+    public void SPG65_PhaseAndInputText()
+    {
+        var none = new FrameInfo();
+        var run = new FrameInfo { MovePhase = new MovementPhase(AdsrPhase.TurnRelease, -1), Move = 1, Blade = true };
+        var fall = new FrameInfo { MovePhase = new MovementPhase(AdsrPhase.Idle, 0), VerticalPhase = new MovementPhase(AdsrPhase.Sustain, 1), Move = -1, Jump = true, Fire = true };
+
+        Assert.Equal("none", SpeedGraphWindow.PlayerPhase(none));
+        Assert.Equal("TR dir -1", SpeedGraphWindow.PlayerPhase(run));
+        Assert.Equal("Horizontal I dir 0, Vertical S dir 1", SpeedGraphWindow.PlayerPhase(fall));
+        Assert.Equal("none", SpeedGraphWindow.InputText(none));
+        Assert.Equal("Move 1 Blade", SpeedGraphWindow.InputText(run));
+        Assert.Equal("Move -1 Jump Fire", SpeedGraphWindow.InputText(fall));
+    }
+
+    [Fact]
+    public void SPG40_MarginSeriesShowsSignedMargins()
+    {
+        var samples = new FakeSamples(0, 10);
+
+        Assert.True(GraphMath.TryGet(samples, 3, Series.Margin, out var margin));
+        Assert.Equal(new Vector2(-3, 6), margin);
+        Assert.Equal(18f, GraphMath.AxisMax(samples, 0, 10, Series.Margin, ValueMode.Vertical, false, 0f));
+        Assert.Equal(9f, GraphMath.AxisMax(samples, 0, 10, Series.Margin, ValueMode.Horizontal, true, 0f));
+    }
+
+    [Fact]
     public void SPG40_ShownValueByMode()
     {
         var velocity = new Vector2(-3, 4);
@@ -428,10 +504,10 @@ public sealed class SpeedGraphTests : IDisposable
     {
         var samples = new FakeSamples(0, 100);
 
-        Assert.Equal(50f, GraphMath.AxisMax(samples, 0, 10, ValueMode.Horizontal, false, 50f));
-        Assert.Equal(9f, GraphMath.AxisMax(samples, 0, 10, ValueMode.Vertical, false, 0f));
-        Assert.Equal(1f, GraphMath.AxisMax(samples, 0, 1, ValueMode.Total, false, 0f));
-        Assert.Equal(1f, GraphMath.AxisMax(samples, 200, 300, ValueMode.Total, false, 0f));
+        Assert.Equal(50f, GraphMath.AxisMax(samples, 0, 10, Series.Speed, ValueMode.Horizontal, false, 50f));
+        Assert.Equal(9f, GraphMath.AxisMax(samples, 0, 10, Series.Speed, ValueMode.Vertical, false, 0f));
+        Assert.Equal(1f, GraphMath.AxisMax(samples, 0, 1, Series.Speed, ValueMode.Total, false, 0f));
+        Assert.Equal(1f, GraphMath.AxisMax(samples, 200, 300, Series.Speed, ValueMode.Total, false, 0f));
     }
 
     [Theory]

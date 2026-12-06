@@ -9,6 +9,11 @@ internal struct MovementMemory
     public float EntrySpeed;
 }
 
+internal readonly record struct MovementPhase(AdsrPhase Phase, int Dir)
+{
+    public static MovementPhase Of(MovementMemory memory, float speed) => new((AdsrPhase)memory.Phase, speed.Sign());
+}
+
 internal interface IMovementModel
 {
     float Calculate(float velocity, Sign inputDir, float dt, ref MovementMemory memory);

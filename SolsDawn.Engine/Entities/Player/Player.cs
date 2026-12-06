@@ -51,6 +51,8 @@ public record PlayerBoard
     public Platform? CurrentPlatform;
     public Vector2 Velocity;
     internal Sign Move;
+    internal MovementPhase? MovePhase;
+    internal MovementPhase? VerticalPhase;
     public Vector2 AttackPointer;
     public bool ControlBack;
     public bool Parried;
