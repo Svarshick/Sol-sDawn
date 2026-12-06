@@ -23,9 +23,9 @@ internal static class Debug
             public float MinimalTime = 0.5f;
         }
 
-        public static readonly Style Body = new(Color.LawnGreen);
+        public static readonly Style Body = new(Color.LawnGreen) { Enabled = false };
         public static readonly Style Platform = new(Color.LawnGreen);
-        public static readonly Style Hurtbox = new(Color.LawnGreen);
+        public static readonly Style Hurtbox = new(Color.LawnGreen) { Enabled = false };
         public static readonly Style Parrybox = new(Color.DodgerBlue);
         public static readonly Style Attack = new(Color.Red);
 

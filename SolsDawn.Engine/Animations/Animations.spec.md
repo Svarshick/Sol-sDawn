@@ -90,15 +90,16 @@ Requirements are `ANM-nn`.
 
 - **ANM-60** Every frame, the collider overlay draws the border of every live collider at its world pose on the debug layer. It is not a visual. A collider has a kind, set by whatever creates it: `Body` for entities, `Platform`, `Hurtbox`, `Parrybox`, `Attack`. Each kind has `Enabled`, `Color`, `Thickness` and `MinimalTime` in `Debug.Collider`. Colliders of a disabled kind are not drawn. Defaults:
 
-  | Kind | Color | Thickness | MinimalTime |
-  |---|---|---|---|
-  | `Body` | `LawnGreen` | 0.05 | 0.5 |
-  | `Platform` | `LawnGreen` | 0.05 | 0.5 |
-  | `Hurtbox` | `LawnGreen` | 0.05 | 0.5 |
-  | `Parrybox` | `DodgerBlue` | 0.05 | 0.5 |
-  | `Attack` | `Red` | 0.05 | 0.5 |
+  | Kind | Enabled | Color | Thickness | MinimalTime |
+  |---|---|---|---|---|
+  | `Body` | no | `LawnGreen` | 0.05 | 0.5 |
+  | `Platform` | yes | `LawnGreen` | 0.05 | 0.5 |
+  | `Hurtbox` | no | `LawnGreen` | 0.05 | 0.5 |
+  | `Parrybox` | yes | `DodgerBlue` | 0.05 | 0.5 |
+  | `Attack` | yes | `Red` | 0.05 | 0.5 |
 
 - **ANM-61** When a collider of an enabled kind is destroyed less than `MinimalTime` after it was created, it leaves a trace of its border (ANM-53, with the kind's color and thickness) at its last world pose on the debug layer, for the rest of `MinimalTime`.
+- **ANM-62** The debug window has one checkbox per collider kind, labelled with the kind, that edits its `Enabled`.
 
 ## Looks
 
@@ -122,7 +123,7 @@ Requirements are `ANM-nn`.
 - ANM-23: the test itself.
 - ANM-30 to ANM-34: automated tests of the hierarchy.
 - ANM-50, ANM-51, ANM-54: automated tests inside jobs.
-- ANM-01, ANM-05 to ANM-07, ANM-10, ANM-11, ANM-20, ANM-22, ANM-40 to ANM-43, ANM-52, ANM-53, ANM-55, ANM-60, ANM-61, ANM-70 to ANM-77, ANM-80: manual check in the running game.
+- ANM-01, ANM-05 to ANM-07, ANM-10, ANM-11, ANM-20, ANM-22, ANM-40 to ANM-43, ANM-52, ANM-53, ANM-55, ANM-60 to ANM-62, ANM-70 to ANM-77, ANM-80: manual check in the running game.
 
 ## Known gaps
 

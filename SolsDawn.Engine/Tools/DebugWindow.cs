@@ -1,3 +1,4 @@
+using System;
 using ImGuiNET;
 using Microsoft.Xna.Framework;
 using static SolsDawn.Engine.GameplayAPI;
@@ -30,6 +31,12 @@ internal static class DebugWindow
         ImGui.Checkbox("Library Browser", ref _showLibraryBrowser);
         ImGui.SameLine();
         ImGui.Checkbox("Speed Graph", ref _showSpeedGraph);
+        ImGui.Text("Colliders:");
+        foreach (var kind in Enum.GetValues<ColliderKind>())
+        {
+            ImGui.SameLine();
+            ImGui.Checkbox(kind.ToString(), ref Debug.Collider.Of(kind).Enabled);
+        }
         ImGui.Separator();
 
         AutoInspector.Draw(Library.GetModelEntry(Library.RootGuid)!);
