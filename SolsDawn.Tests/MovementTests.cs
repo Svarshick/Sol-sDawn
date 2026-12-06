@@ -15,7 +15,7 @@ public class TestAttack : IAdsrModel
 {
     public float Acceleration = 10f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) =>
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) =>
         Math.Min(toSpeed, speed + Acceleration * dt);
 }
 
@@ -24,20 +24,26 @@ public class TestSlowdown : IAdsrModel
 {
     public float Deceleration = 10f;
 
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) =>
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) =>
         Math.Max(toSpeed, speed - Deceleration * dt);
 }
 
 [AdsrModel(AllowedAdsrState.Attack | AllowedAdsrState.Decay | AllowedAdsrState.Release)]
 public class FromEcho : IAdsrModel
 {
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) => fromSpeed;
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) => fromSpeed;
 }
 
 [AdsrModel(AllowedAdsrState.Attack | AllowedAdsrState.Decay | AllowedAdsrState.Release)]
 public class ToEcho : IAdsrModel
 {
-    public float Calculate(float dt, float speed, float fromSpeed, float toSpeed) => toSpeed;
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) => toSpeed;
+}
+
+[AdsrModel(AllowedAdsrState.Attack | AllowedAdsrState.Decay | AllowedAdsrState.Release)]
+public class EntryEcho : IAdsrModel
+{
+    public float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed) => entrySpeed;
 }
 
 [Collection("Library")]
@@ -53,7 +59,7 @@ public sealed class MovementTests : IDisposable
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
-    private static TModel Put<TModel, TSlot>(CategorySlot<TSlot> slot, Action<TModel>? setup = null)
+    internal static TModel Put<TModel, TSlot>(CategorySlot<TSlot> slot, Action<TModel>? setup = null)
         where TModel : class, TSlot
         where TSlot : class
     {
@@ -64,7 +70,7 @@ public sealed class MovementTests : IDisposable
         return model;
     }
 
-    private static void PutTurn<TAttack, TSlowdown>(CategorySlot<Dra> slot, float acceleration, float deceleration)
+    internal static void PutTurn<TAttack, TSlowdown>(CategorySlot<Dra> slot, float acceleration, float deceleration)
         where TAttack : class, IAdsrModel
         where TSlowdown : class, IAdsrModel
     {
@@ -247,6 +253,19 @@ public sealed class MovementTests : IDisposable
 
         Assert.Equal(from, Math.Abs(EchoAdsr<FromEcho>().Calculate(velocity, inputDir, Dt, ref fromMemory)));
         Assert.Equal(to, Math.Abs(EchoAdsr<ToEcho>().Calculate(velocity, inputDir, Dt, ref toMemory)));
+    }
+
+    [Fact]
+    public void MOV33_EntrySpeedIsSetWhenThePhaseChanges()
+    {
+        var adsr = EchoAdsr<EntryEcho>();
+        var memory = new MovementMemory();
+
+        Assert.Equal(5f, adsr.Calculate(5f, 1, Dt, ref memory));
+        Assert.Equal(5f, adsr.Calculate(7f, 1, Dt, ref memory));
+        Assert.Equal(AdsrPhase.Attack, Phase(memory));
+        Assert.Equal(20f, adsr.Calculate(20f, 1, Dt, ref memory));
+        Assert.Equal(AdsrPhase.Decay, Phase(memory));
     }
 
     [Theory]
@@ -488,6 +507,17 @@ public class MoveInputTests
         Assert.Equal(-1, (int)holding.Get(U | L, Flat));
         Assert.Equal(-1, (int)holding.Get(U | L, Slope));
         Assert.Equal(-1, (int)holding.Get(U | L | R, Flat));
+    }
+
+    [Fact]
+    public void Holding_RecalculatesInAir()
+    {
+        var holding = new InputHolding();
+        Assert.Equal(1, (int)holding.Get(U | R, Slope));
+        Assert.Equal(1, (int)holding.Get(U | R, Flat, hold: false));
+        Assert.Equal(0, (int)holding.Get(U | R | L, Flat, hold: false));
+        Assert.Equal(-1, (int)holding.Get(U | L, Flat, hold: false));
+        Assert.Equal(-1, (int)holding.Get(U | L, -Flat));
     }
 
     [Fact]

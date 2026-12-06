@@ -20,6 +20,7 @@ Requirements are `MOV-nn`.
 | Input class | None, Along or Against (MOV-35). |
 | `C`, `P` | The `ControlledSpeed` and `PeakSpeed` of a movement model. |
 | Edges | `fromSpeed` and `toSpeed`: the speeds a phase moves between (MOV-37). |
+| Entry speed | `entrySpeed`: the speed `s` on the first frame of the current phase (MOV-33). |
 | Phase | Idle, A, D, S, R, TD, TR or TA. A, D, S, R are Attack, Decay, Sustain, Release. |
 | Turn | The phases TD, TR and TA: Decay, Release and Attack of a `Dra`. |
 | Memory | A `MovementMemory` value: the phase a movement model ran on the previous frame of one Job. |
@@ -55,22 +56,22 @@ Requirements are `MOV-nn`.
 - **MOV-11** `Input.Move` is a unit vector in world space (Y up), or zero: `(right - left, up - down)` normalized, each term 1 when held and 0 otherwise. Left with right, and up with down, cancel.
 - **MOV-12** Input projection: the sign of `Dot(Input.Move, axis)`, and 0 when its absolute value is below `0.001`. The axis is the platform tangent on ground and `(1, 0)` in the air.
 - **MOV-13** Input holding. `PlayerController` keeps a tracked set of directions and a held sign, both empty at start. Each frame, before it picks the state (CMB-22), it sets `PlayerBoard.Move`:
-  1. While the tracked set is not empty and all its directions are still held, `Move` is the held sign. Other directions pressed meanwhile are ignored.
+  1. While the player is on a platform, the tracked set is not empty and all its directions are still held, `Move` is the held sign. Other directions pressed meanwhile are ignored.
   2. Otherwise `Move` is the input projection (MOV-12) of the current input. If it is not 0, it becomes the held sign and the current `Input.MoveHeld` becomes the tracked set. If it is 0, the tracked set is emptied.
-- **MOV-14** The held sign stays while the platform changes or the player leaves the ground, even if the projection on the new axis differs.
+- **MOV-14** The held sign stays while the platform changes, even if the projection on the new axis differs. Without a platform, as in a fall, step 1 of MOV-13 is skipped: `Move` is the projection on `(1, 0)` every frame, and the set held on the last frame in the air is tracked on landing.
 
 ## ADSR
 
 - **MOV-30** `Adsr` has `ControlledSpeed`, `PeakSpeed`, the phase slots `Attack`, `Decay` and `Release`, and a `Turn` slot that holds a `Dra` (MOV-40).
 - **MOV-31** `P >= C` always. `Adsr` keeps it through CFG-66: an edit that sets `PeakSpeed` below `C` lowers `ControlledSpeed` to it, and an edit of `ControlledSpeed` above `P`, or a load with `P < C`, raises `PeakSpeed` to `C`.
-- **MOV-32** The memory keeps the phase that ran on the previous frame. Zero-valued memory means Idle. Idle and S have no slot.
+- **MOV-32** The memory keeps the phase that ran on the previous frame and its entry speed. Zero-valued memory means Idle. Idle and S have no slot.
 - **MOV-33** Each `Calculate` runs these steps in order:
   1. Normalize speed (MOV-34).
   2. Classify input (MOV-35).
-  3. Select the phase (MOV-36).
+  3. Select the phase (MOV-36). If it differs from the previous phase, the entry speed becomes `s`; otherwise it is kept.
   4. Compute the new speed (MOV-37).
   5. Give it a direction (MOV-38).
-  6. Store the phase in memory.
+  6. Store the phase and the entry speed in memory.
 - **MOV-34** A speed within `0.001` of `C` is treated as exactly `C`. Otherwise, a speed within `0.001` of 0 is treated as exactly 0. This keeps float error from dropping out of S.
 - **MOV-35** Input classes, measured against the motion direction `m` of the velocity passed in:
 
@@ -97,7 +98,7 @@ Requirements are `MOV-nn`.
   | 10 | Any | None | `0 < s <= C` | R |
 
   Rows 1 to 4 are the turn: TD and TR brake the old motion, row 4 hands a turn that reached 0 to its own Attack, and TA accelerates in the new direction until `P`. Row 4 lists TD only for `C = 0`, where TR never runs.
-- **MOV-37** In Idle the new speed is 0. In S it is the speed unchanged. In any other phase the phase's slot computes it from the edges below.
+- **MOV-37** In Idle the new speed is 0. In S it is the speed unchanged. In any other phase the phase's slot computes it from the entry speed and the edges below.
 
   | Phase | Slot | `fromSpeed` | `toSpeed` |
   |---|---|---|---|
@@ -130,7 +131,7 @@ Requirements are `MOV-nn`.
 
 ### Turn
 
-- **MOV-40** `Dra` is a model type with the `Turn` category. It has the phase slots `Decay`, `Release` and `Attack` and no speeds: its edges are those of the movement model that holds it (MOV-37, MOV-51).
+- **MOV-40** `Dra` is a model type with the `Turn` category. It has the phase slots `Decay`, `Release` and `Attack` and no speeds: its edges are those of the movement model that holds it (MOV-37, MOV-51). The camera's `MarginAdsr` holds one too (CAM-07).
 
 ## ADS
 
@@ -141,7 +142,7 @@ Requirements are `MOV-nn`.
 
 ## Phase models
 
-- **MOV-60** A phase model implements `IAdsrModel`: `Calculate(dt, speed, fromSpeed, toSpeed)` returns the new speed, at least 0. The result depends only on the arguments.
+- **MOV-60** A phase model implements `IAdsrModel`: `Calculate(dt, speed, entrySpeed, fromSpeed, toSpeed)` returns the new speed, at least 0. `entrySpeed` may differ from `fromSpeed`. The result depends only on the arguments.
 - **MOV-61** A phase model moves speed toward `toSpeed`, never past it, and reaches it exactly. A runs only with `speed < toSpeed`. D and TD may run with `speed > fromSpeed`, when a state is entered faster than `P`, and in `Ads` their `fromSpeed` equals `toSpeed`; the model decides how to handle this.
 - **MOV-62** `AllowedAdsrState` has `Attack`, `Decay` and `Release`. A phase slot accepts a phase model only if the model allows the slot's phase (CFG-10). The slots of `Dra` use the same phases as the slots of `Adsr`. A slot's default phase model follows CFG-25.
 - **MOV-63** Phase model types are defined in `SolsDawn.Gameplay`. Every phase required by a slot in this spec or the Combat spec needs at least one phase model type that allows it, otherwise the Library fails to initialize (CFG-26).
@@ -192,8 +193,8 @@ Requirements are `MOV-nn`.
 
 - MOV-03, MOV-05, MOV-06, MOV-30 to MOV-39 and MOV-50 to MOV-53: automated tests with xUnit v3 that call `Calculate` directly with a fixed `dt`, using phase models defined in the test project.
 - MOV-31 through CFG-66: automated tests with xUnit v3.
-- MOV-11 to MOV-13: automated tests with xUnit v3 that call the projection and holding with given directions and axes.
-- MOV-01, MOV-02, MOV-04, MOV-07, MOV-10, MOV-14, MOV-40, MOV-60 to MOV-63, MOV-70 to MOV-75 and MOV-80 to MOV-85: manual check in the running game.
+- MOV-11 to MOV-14: automated tests with xUnit v3 that call the projection and holding with given directions and axes.
+- MOV-01, MOV-02, MOV-04, MOV-07, MOV-10, MOV-40, MOV-60 to MOV-63, MOV-70 to MOV-75 and MOV-80 to MOV-85: manual check in the running game.
 
 ## Known gaps
 

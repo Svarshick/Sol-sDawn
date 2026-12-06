@@ -17,9 +17,9 @@ internal class InputHolding
     private Input.MoveKeys _tracked;
     private Sign _sign;
 
-    public Sign Get(Input.MoveKeys held, Vector2 axis)
+    public Sign Get(Input.MoveKeys held, Vector2 axis, bool hold = true)
     {
-        if (_tracked != Input.MoveKeys.None && (held & _tracked) == _tracked)
+        if (hold && _tracked != Input.MoveKeys.None && (held & _tracked) == _tracked)
             return _sign;
 
         _sign = InputProjection.Get(Input.Direction(held), axis);

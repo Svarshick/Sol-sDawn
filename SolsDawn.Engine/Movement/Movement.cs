@@ -6,6 +6,7 @@ namespace SolsDawn.Engine;
 internal struct MovementMemory
 {
     public int Phase;
+    public float EntrySpeed;
 }
 
 internal interface IMovementModel

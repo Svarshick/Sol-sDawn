@@ -29,6 +29,18 @@ internal class CameraAxisModelAttribute : ModelAttribute
     public override string GetTagsDescription() => "Camera axis";
 }
 
+internal class CameraMovementCategoryAttribute : CategoryAttribute
+{
+    public override string GetTagsDescription() => "Camera movement";
+}
+
+internal class CameraMovementModelAttribute : ModelAttribute
+{
+    public override bool Satisfies(CategoryAttribute slot) => slot is CameraMovementCategoryAttribute;
+
+    public override string GetTagsDescription() => "Camera movement";
+}
+
 internal class FocusPointsCategoryAttribute : CategoryAttribute
 {
     public override string GetTagsDescription() => "Focus points";
@@ -46,15 +58,8 @@ public record CameraSpecs
 {
     [Inspect] public bool Debug;
     [Inspect(0.01f, 0.1f, 2f)] public float Zoom = 1f;
-    [Inspect] public CameraIdle Idle = new();
     [Inspect] public CameraActive Active = new();
     [Inspect] public CameraFocus Focus = new();
-}
-
-public class CameraIdle
-{
-    [Inspect(1f, 0f, 100f)] public int XCatchup = 5;
-    [Inspect(1f, 0f, 100f)] public int YCatchup = 5;
 }
 
 public class CameraActive
@@ -68,8 +73,8 @@ public class CameraActive
 
 public class CameraFocus
 {
-    [Inspect(1f, 0f, 100f)] public int XCatchup = 5;
-    [Inspect(1f, 0f, 100f)] public int YCatchup = 5;
+    [Inspect(1f, 0f, 1000f)] public int XMargin = 5;
+    [Inspect(1f, 0f, 1000f)] public int YMargin = 5;
 
     [FocusPointsCategory, InspectAfter(typeof(WorldEditor), nameof(WorldEditor.DrawPlace))]
     public CategorySlot<FocusPointSet> Set = new();
@@ -97,10 +102,48 @@ public class FocusPoint : FocusPointTemplate
     [Inspect] public Vector2 Position;
 }
 
+[CameraMovementModel]
+public class MarginAdsr : IConstrainedModel
+{
+    [Inspect(1f, 0f, 1000f)]
+    public int ControlledMargin = 10;
+
+    [Inspect(1f, 0f, 1000f)]
+    public int PeakMargin = 15;
+
+    [AdsrCategory(AllowedAdsrState.Attack)]
+    public CategorySlot<IAdsrModel> Attack = new();
+
+    [AdsrCategory(AllowedAdsrState.Decay)]
+    public CategorySlot<IAdsrModel> Decay = new();
+
+    [AdsrCategory(AllowedAdsrState.Release)]
+    public CategorySlot<IAdsrModel> Release = new();
+
+    [TurnCategory]
+    public CategorySlot<Dra> Turn = new();
+
+    internal float Calculate(float margin, Sign inputDir, float dt, ref MovementMemory memory) =>
+        AdsrMath.Run(ControlledMargin, PeakMargin, Attack, Decay, Release, Turn, margin, inputDir, dt, ref memory);
+
+    void IConstrainedModel.Constrain(string? editedField)
+    {
+        if (PeakMargin >= ControlledMargin)
+            return;
+
+        if (editedField == nameof(PeakMargin))
+            ControlledMargin = PeakMargin;
+        else
+            PeakMargin = ControlledMargin;
+    }
+}
+
 public abstract class CameraAxis
 {
-    [Inspect(1f, 0f, 50f)] public int Margin = 15;
-    [Inspect(1f, 0f, 100f)] public int Catchup = 10;
+    [Inspect(1f, 0f, 1000f)] public int FinishMargin = 5;
+
+    [CameraMovementCategory]
+    public CategorySlot<MarginAdsr> Movement = new();
 }
 
 [CameraAxisModel]
@@ -110,12 +153,13 @@ internal class Follow : CameraAxis;
 [CameraAxisModel]
 internal class Forward : CameraAxis
 {
-    [Inspect(1f, 0f, 50f)] public int Lead = 20;
+    [Inspect(1f, 0f, 50f)] public int Delta = 20;
 }
 
 internal struct CameraAxisState
 {
-    public bool Active;
+    public float Margin;
+    public MovementMemory Memory;
     public int Heading;
     public int Still;
 }
@@ -149,14 +193,14 @@ internal static class CameraController
         var c = Camera.Position;
         var extent = Camera.WorldSize;
         var axes = new Vector2(
-            Step(specs.Active.X.GetActiveInstance(), specs.Idle.XCatchup, ref _x, c.X, p.X, p.X - _previous.X, extent.X),
-            Step(specs.Active.Y.GetActiveInstance(), specs.Idle.YCatchup, ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y));
+            Step(specs.Active.X.GetActiveInstance(), ref _x, c.X, p.X, p.X - _previous.X, extent.X, DeltaTime),
+            Step(specs.Active.Y.GetActiveInstance(), ref _y, c.Y, p.Y, p.Y - _previous.Y, extent.Y, DeltaTime));
         var focus = specs.Focus;
-        Camera.Position = Focus(focus.Set.GetActiveInstance(), new Vector2(focus.XCatchup, focus.YCatchup), c, axes, p);
+        Camera.Position = Focus(focus.Set.GetActiveInstance(), new Vector2(focus.XMargin, focus.YMargin), c, axes, p, DeltaTime);
         _previous = p;
     }
 
-    public static Vector2 Focus(FocusPointSet set, Vector2 catchup, Vector2 c, Vector2 axes, Vector2 p)
+    public static Vector2 Focus(FocusPointSet set, Vector2 margin, Vector2 c, Vector2 axes, Vector2 p, float dt)
     {
         FocusPoint? best = null;
         foreach (var f in set.Points)
@@ -171,7 +215,7 @@ internal static class CameraController
         if (best is null)
             return axes;
         var target = (p + best.Position) / 2f;
-        return c + catchup / 100f * (target - c);
+        return c + margin * dt / 100f * (target - c);
     }
 
     public static bool Inside(FocusPoint f, Vector2 p)
@@ -181,7 +225,7 @@ internal static class CameraController
         return dx * dx + dy * dy <= 1f;
     }
 
-    public static float Step(CameraAxis model, int idleCatchup, ref CameraAxisState s, float c, float p, float dp, float extent)
+    public static float Step(CameraAxis model, ref CameraAxisState s, float c, float p, float dp, float extent, float dt)
     {
         if (dp != 0f)
         {
@@ -193,20 +237,14 @@ internal static class CameraController
             s.Still++;
         }
 
-        var outside = Math.Abs(p - c) > model.Margin / 100f * extent;
-        var target = p;
-        if (model is Forward forward)
-        {
-            s.Active = s.Still < 2 && (s.Active || outside);
-            if (s.Active)
-                target += s.Heading * forward.Lead / 100f * extent;
-        }
-        else
-        {
-            s.Active = outside;
-        }
+        var input = s.Still < 2 ? s.Heading : 0;
+        s.Margin = model.Movement.GetActiveInstance().Calculate(s.Margin, input, dt, ref s.Memory);
+        if ((AdsrPhase)s.Memory.Phase == AdsrPhase.Idle)
+            return Move(c, p, model.FinishMargin, dt);
 
-        var catchup = s.Active ? model.Catchup : idleCatchup;
-        return c + catchup / 100f * (target - c);
+        var target = model is Forward forward ? p + input * forward.Delta / 100f * extent : p;
+        return Move(c, target, Math.Abs(s.Margin), dt);
     }
+
+    private static float Move(float c, float p, float margin, float dt) => c + margin * dt / 100f * (p - c);
 }

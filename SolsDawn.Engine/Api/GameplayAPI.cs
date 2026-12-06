@@ -99,6 +99,19 @@ public static class GameplayAPI
 
     #endregion
 
+    #region Debug
+
+    public static void Print(string message, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) =>
+        Log.Gameplay.Info(message, file, line);
+
+    public static void Warning(string message, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) =>
+        Log.Gameplay.Warning(message, file, line);
+
+    public static void Error(string message, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) =>
+        Log.Gameplay.Error(message, file, line);
+
+    #endregion
+
     #region Time
 
     public static float DeltaTime => (float)Time.ElapsedGameTime.TotalSeconds;

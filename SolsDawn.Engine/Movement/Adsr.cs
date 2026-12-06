@@ -24,7 +24,7 @@ public enum AdsrPhase
 
 public interface IAdsrModel
 {
-    float Calculate(float dt, float speed, float fromSpeed, float toSpeed);
+    float Calculate(float dt, float speed, float entrySpeed, float fromSpeed, float toSpeed);
 }
 
 internal class AdsrCategoryAttribute : CategoryAttribute
@@ -95,18 +95,48 @@ internal static class AdsrMath
         return speed == 0f ? AdsrPhase.Idle : AdsrPhase.Release;
     }
 
-    public static float Turn(Dra turn, AdsrPhase phase, float dt, float speed, float controlledSpeed, float peakSpeed) => phase switch
+    public static float Enter(ref MovementMemory memory, AdsrPhase phase, float speed)
     {
-        AdsrPhase.TurnDecay => turn.Decay.GetActiveInstance().Calculate(dt, speed, peakSpeed, controlledSpeed),
-        AdsrPhase.TurnRelease => turn.Release.GetActiveInstance().Calculate(dt, speed, controlledSpeed, 0f),
-        _ => turn.Attack.GetActiveInstance().Calculate(dt, speed, 0f, peakSpeed)
+        if (phase != (AdsrPhase)memory.Phase)
+            memory.EntrySpeed = speed;
+        return memory.EntrySpeed;
+    }
+
+    public static float Turn(Dra turn, AdsrPhase phase, float dt, float speed, float entrySpeed, float controlledSpeed, float peakSpeed) => phase switch
+    {
+        AdsrPhase.TurnDecay => turn.Decay.GetActiveInstance().Calculate(dt, speed, entrySpeed, peakSpeed, controlledSpeed),
+        AdsrPhase.TurnRelease => turn.Release.GetActiveInstance().Calculate(dt, speed, entrySpeed, controlledSpeed, 0f),
+        _ => turn.Attack.GetActiveInstance().Calculate(dt, speed, entrySpeed, 0f, peakSpeed)
     };
 
     public static float Direction(float speed, Sign motion, Sign inputDir) => speed > 0f ? motion : inputDir;
+
+    public static float Run(float c, float p, CategorySlot<IAdsrModel> attack, CategorySlot<IAdsrModel> decay,
+        CategorySlot<IAdsrModel> release, CategorySlot<Dra> turn, float velocity, Sign inputDir, float dt, ref MovementMemory memory)
+    {
+        var speed = Normalize(Math.Abs(velocity), c);
+        Sign motion = velocity;
+        var phase = Select((AdsrPhase)memory.Phase, speed, motion, inputDir, c, p);
+        var e = Enter(ref memory, phase, speed);
+
+        var result = phase switch
+        {
+            AdsrPhase.Attack => attack.GetActiveInstance().Calculate(dt, speed, e, 0f, p),
+            AdsrPhase.Decay => decay.GetActiveInstance().Calculate(dt, speed, e, p, c),
+            AdsrPhase.Sustain => speed,
+            AdsrPhase.Release => release.GetActiveInstance().Calculate(dt, speed, e, c, 0f),
+            AdsrPhase.TurnDecay or AdsrPhase.TurnRelease or AdsrPhase.TurnAttack =>
+                Turn(turn.GetActiveInstance(), phase, dt, speed, e, c, p),
+            _ => 0f
+        };
+
+        memory.Phase = (int)phase;
+        return Direction(speed, motion, inputDir) * result;
+    }
 }
 
 [TurnModel]
-internal class Dra
+public class Dra
 {
     [AdsrCategory(AllowedAdsrState.Decay)]
     public CategorySlot<IAdsrModel> Decay = new();
@@ -139,28 +169,8 @@ internal class Adsr : IMovementModel, IConstrainedModel
     [TurnCategory]
     public CategorySlot<Dra> Turn = new();
 
-    public float Calculate(float velocity, Sign inputDir, float dt, ref MovementMemory memory)
-    {
-        var c = ControlledSpeed;
-        var p = PeakSpeed;
-        var speed = AdsrMath.Normalize(Math.Abs(velocity), c);
-        Sign motion = velocity;
-        var phase = AdsrMath.Select((AdsrPhase)memory.Phase, speed, motion, inputDir, c, p);
-
-        var result = phase switch
-        {
-            AdsrPhase.Attack => Attack.GetActiveInstance().Calculate(dt, speed, 0f, p),
-            AdsrPhase.Decay => Decay.GetActiveInstance().Calculate(dt, speed, p, c),
-            AdsrPhase.Sustain => speed,
-            AdsrPhase.Release => Release.GetActiveInstance().Calculate(dt, speed, c, 0f),
-            AdsrPhase.TurnDecay or AdsrPhase.TurnRelease or AdsrPhase.TurnAttack =>
-                AdsrMath.Turn(Turn.GetActiveInstance(), phase, dt, speed, c, p),
-            _ => 0f
-        };
-
-        memory.Phase = (int)phase;
-        return AdsrMath.Direction(speed, motion, inputDir) * result;
-    }
+    public float Calculate(float velocity, Sign inputDir, float dt, ref MovementMemory memory) =>
+        AdsrMath.Run(ControlledSpeed, PeakSpeed, Attack, Decay, Release, Turn, velocity, inputDir, dt, ref memory);
 
     public void Constrain(string? editedField)
     {
@@ -197,14 +207,15 @@ internal class Ads : IMovementModel
         if (inputDir == 0)
             inputDir = motion;
         var phase = AdsrMath.Select((AdsrPhase)memory.Phase, speed, motion, inputDir, p, p);
+        var e = AdsrMath.Enter(ref memory, phase, speed);
 
         var result = phase switch
         {
-            AdsrPhase.Attack => Attack.GetActiveInstance().Calculate(dt, speed, 0f, p),
-            AdsrPhase.Decay => Decay.GetActiveInstance().Calculate(dt, speed, p, p),
+            AdsrPhase.Attack => Attack.GetActiveInstance().Calculate(dt, speed, e, 0f, p),
+            AdsrPhase.Decay => Decay.GetActiveInstance().Calculate(dt, speed, e, p, p),
             AdsrPhase.Sustain => speed,
             AdsrPhase.TurnDecay or AdsrPhase.TurnRelease or AdsrPhase.TurnAttack =>
-                AdsrMath.Turn(Turn.GetActiveInstance(), phase, dt, speed, p, p),
+                AdsrMath.Turn(Turn.GetActiveInstance(), phase, dt, speed, e, p, p),
             _ => 0f
         };
 
