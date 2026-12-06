@@ -251,6 +251,32 @@ internal static class AutoInspector
                t.IsEnum;
     }
 
+    private static uint _typedId;
+    private static object? _typed;
+
+    private static bool ApplyNumber(FieldInfo field, object value, bool edited, ModelEdit edit)
+    {
+        uint id = ImGui.GetItemID();
+        if (edited)
+        {
+            bool typing = ImGui.GetIO().WantTextInput;
+            _typedId = typing ? id : 0;
+            _typed = value;
+            edited = !typing;
+        }
+
+        if (_typedId == id && ImGui.IsItemDeactivatedAfterEdit())
+        {
+            _typedId = 0;
+            edit.SetField(field, _typed!);
+            return true;
+        }
+
+        if (edited)
+            edit.SetField(field, value);
+        return edited;
+    }
+
     private static bool DrawRegularField(object target, FieldMeta meta, ModelEdit edit)
     {
         var field = meta.Field;
@@ -275,11 +301,8 @@ internal static class AutoInspector
                 ? ImGui.SliderFloat("##val", ref value, meta.Min, meta.Max)
                 : ImGui.DragFloat("##val", ref value, meta.Speed, meta.Min, meta.Max);
 
-            if (edited && !isReadOnly)
-            {
-                edit.SetField(field, value);
-                changed = true;
-            }
+            if (!isReadOnly)
+                changed = ApplyNumber(field, value, edited, edit);
         }
         else if (field.FieldType == typeof(int))
         {
@@ -288,11 +311,8 @@ internal static class AutoInspector
                 ? ImGui.SliderInt("##val", ref value, (int)meta.Min, (int)meta.Max)
                 : ImGui.DragInt("##val", ref value, Math.Max(1f, meta.Speed), (int)meta.Min, (int)meta.Max);
 
-            if (edited && !isReadOnly)
-            {
-                edit.SetField(field, value);
-                changed = true;
-            }
+            if (!isReadOnly)
+                changed = ApplyNumber(field, value, edited, edit);
         }
         else if (field.FieldType == typeof(bool))
         {
