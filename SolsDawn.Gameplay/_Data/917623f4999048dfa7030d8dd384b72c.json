@@ -1,0 +1,20 @@
+{
+  "Guid": "917623f4999048dfa7030d8dd384b72c",
+  "Name": "TunedForwardBasic_Finish",
+  "ModelType": "SolsDawn.Engine.MarginAds",
+  "CategoryTags": "Camera finish",
+  "LastUpdatedTicks": 639322396412831813,
+  "RawData": {
+    "PeakMargin": 300,
+    "Attack": {
+      "ModelGuid": "5f63de031bcc4177a7d4c14cf8f450ab",
+      "HistoryGuids": [
+        "5f63de031bcc4177a7d4c14cf8f450ab"
+      ]
+    },
+    "Decay": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "Guid": "f8c512b05c074b0b99177dc3d8febda7",
+  "Name": "TunedFollowBasic",
+  "ModelType": "SolsDawn.Engine.Follow",
+  "CategoryTags": "Camera axis",
+  "LastUpdatedTicks": 639322396412831833,
+  "RawData": {
+    "Finish": {
+      "ModelGuid": "917623f4999048dfa7030d8dd384b72c",
+      "HistoryGuids": [
+        "93af30ee5ba548cda216f0f2fdb1adfe",
+        "917623f4999048dfa7030d8dd384b72c"
+      ]
+    },
+    "Movement": {
+      "ModelGuid": "eea5b2300cfc433f87e7721fbbdeebac",
+      "HistoryGuids": [
+        "33d0e07ba75b45a394209f2fa0a0aa68",
+        "eea5b2300cfc433f87e7721fbbdeebac"
+      ]
+    }
+  }
+}

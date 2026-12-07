@@ -1,0 +1,27 @@
+{
+  "Guid": "47d8c0cb8a29461b97c3ac14a1de92d4",
+  "Name": "CoolTurn",
+  "ModelType": "SolsDawn.Engine.Dra",
+  "CategoryTags": "Turn",
+  "LastUpdatedTicks": 639321784081755665,
+  "RawData": {
+    "Decay": {
+      "ModelGuid": "default:SolsDawn.Gameplay.SquareExpectedSlowdown",
+      "HistoryGuids": []
+    },
+    "Release": {
+      "ModelGuid": "482047dbcc8f4df99c372270974ca5fe",
+      "HistoryGuids": [
+        "a36180efd54c40699dc0f2118a315746",
+        "482047dbcc8f4df99c372270974ca5fe"
+      ]
+    },
+    "Attack": {
+      "ModelGuid": "af5f924888c34121a29e7cb97d70e3ba",
+      "HistoryGuids": [
+        "c897cd4e01994a049afa52656344a6e3",
+        "af5f924888c34121a29e7cb97d70e3ba"
+      ]
+    }
+  }
+}

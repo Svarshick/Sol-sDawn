@@ -1,0 +1,10 @@
+{
+  "Guid": "640e1f3938b145e49691fb52f310e8c9",
+  "Name": "TurnAttack(SR)",
+  "ModelType": "SolsDawn.Gameplay.SquareRootExpectedAttack",
+  "CategoryTags": "ADSR: Attack",
+  "LastUpdatedTicks": 639321519471754702,
+  "RawData": {
+    "ExpectedTime": 1
+  }
+}

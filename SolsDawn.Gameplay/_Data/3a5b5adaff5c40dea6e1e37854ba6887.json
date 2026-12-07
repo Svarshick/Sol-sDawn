@@ -1,0 +1,21 @@
+{
+  "Guid": "3a5b5adaff5c40dea6e1e37854ba6887",
+  "Name": "GameConfig_Camera_Set",
+  "ModelType": "SolsDawn.Engine.FocusPointSet",
+  "CategoryTags": "Focus points",
+  "LastUpdatedTicks": 639321772643820966,
+  "RawData": {
+    "Points": [
+      {
+        "Position": {
+          "X": 14,
+          "Y": 1.4736814
+        },
+        "RadiusX": 25.064,
+        "RadiusY": 25.691,
+        "Priority": 0,
+        "Enabled": false
+      }
+    ]
+  }
+}

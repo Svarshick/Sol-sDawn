@@ -1,0 +1,30 @@
+{
+  "Guid": "446eb44a2a0a4b80b995e7af0dd05ed2",
+  "Name": "GameConfig_Player_DownAttack_Vertical",
+  "ModelType": "SolsDawn.Engine.Ads",
+  "CategoryTags": "Envelope",
+  "LastUpdatedTicks": 639315663422129993,
+  "RawData": {
+    "PeakSpeed": 30,
+    "Attack": {
+      "ModelGuid": "947c5351b44d4da588d60b0e4b36cd29",
+      "HistoryGuids": [
+        "5181c6bde3ca466f9784fe9cd2ca1a08",
+        "58ef2fbe10274c78a82261c306df6924",
+        "947c5351b44d4da588d60b0e4b36cd29"
+      ]
+    },
+    "Decay": {
+      "ModelGuid": "ccb3e093e4ec4bdebe742c16958fcca3",
+      "HistoryGuids": [
+        "ccb3e093e4ec4bdebe742c16958fcca3"
+      ]
+    },
+    "Turn": {
+      "ModelGuid": "0b91bfad30fb41589e0f078381050dc2",
+      "HistoryGuids": [
+        "0b91bfad30fb41589e0f078381050dc2"
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "Guid": "93af30ee5ba548cda216f0f2fdb1adfe",
+  "Name": "TunedFollowBasic_Finish",
+  "ModelType": "SolsDawn.Engine.MarginAds",
+  "CategoryTags": "Camera finish",
+  "LastUpdatedTicks": 639322395199495529,
+  "RawData": {
+    "PeakMargin": 300,
+    "Attack": {
+      "ModelGuid": "default:SolsDawn.Gameplay.SquareExpectedAttack",
+      "HistoryGuids": []
+    },
+    "Decay": {
+      "ModelGuid": null,
+      "HistoryGuids": []
+    }
+  }
+}

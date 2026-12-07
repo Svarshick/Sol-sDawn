@@ -1,0 +1,10 @@
+{
+  "Guid": "9bf35543ffc84146a48bff07c7da674a",
+  "Name": "X_forward_Movement_Attack",
+  "ModelType": "SolsDawn.Gameplay.SimpleExpectedAttack",
+  "CategoryTags": "ADSR: Attack",
+  "LastUpdatedTicks": 639321771577640834,
+  "RawData": {
+    "ExpectedTime": 1
+  }
+}

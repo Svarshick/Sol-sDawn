@@ -1,0 +1,47 @@
+{
+  "Guid": "c63364b335fb4a6992e75b1458fef322",
+  "Name": "XForwardCamera",
+  "ModelType": "SolsDawn.Engine.CameraSpecs",
+  "CategoryTags": "Camera",
+  "LastUpdatedTicks": 639322393986993738,
+  "RawData": {
+    "Debug": true,
+    "Zoom": 0.8,
+    "Active": {
+      "X": {
+        "ModelGuid": "8ac42d7cb44945a4b1656b031aa8e4c7",
+        "HistoryGuids": [
+          "ccfb741008114f48b59a98befc20c4f2",
+          "8ac42d7cb44945a4b1656b031aa8e4c7"
+        ]
+      },
+      "Y": {
+        "ModelGuid": "f8c512b05c074b0b99177dc3d8febda7",
+        "HistoryGuids": [
+          "ccfb741008114f48b59a98befc20c4f2",
+          "10f8e19b0d124f76817d4fa2f7970035",
+          "63399b837ce24a64b27176e52ef82a83",
+          "66d26f2c6e2344ff8f15378250867a6f",
+          "f8c512b05c074b0b99177dc3d8febda7"
+        ]
+      }
+    },
+    "Focus": {
+      "XMargin": 450,
+      "YMargin": 300,
+      "Set": {
+        "ModelGuid": "034a9ac850f5486c8a70d6370717ef45",
+        "HistoryGuids": [
+          "27afb38baeff4cf7b822e4965237e443",
+          "034a9ac850f5486c8a70d6370717ef45"
+        ]
+      },
+      "Template": {
+        "RadiusX": 20,
+        "RadiusY": 20,
+        "Priority": 0,
+        "Enabled": true
+      }
+    }
+  }
+}

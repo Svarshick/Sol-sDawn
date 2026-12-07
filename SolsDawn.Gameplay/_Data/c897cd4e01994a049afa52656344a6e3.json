@@ -1,0 +1,10 @@
+{
+  "Guid": "c897cd4e01994a049afa52656344a6e3",
+  "Name": "X_forward_Movement_Turn_Attack",
+  "ModelType": "SolsDawn.Gameplay.SquareExpectedAttack",
+  "CategoryTags": "ADSR: Attack",
+  "LastUpdatedTicks": 639321587339258368,
+  "RawData": {
+    "ExpectedTime": 1.5
+  }
+}

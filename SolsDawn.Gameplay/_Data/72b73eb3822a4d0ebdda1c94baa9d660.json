@@ -1,0 +1,10 @@
+{
+  "Guid": "72b73eb3822a4d0ebdda1c94baa9d660",
+  "Name": "BasicCamerTurn",
+  "ModelType": "SolsDawn.Gameplay.SquareExpectedSlowdown",
+  "CategoryTags": "ADSR: Decay, Release",
+  "LastUpdatedTicks": 639321517138979777,
+  "RawData": {
+    "ExpectedTime": 0.1
+  }
+}
